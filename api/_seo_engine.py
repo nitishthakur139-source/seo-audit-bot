@@ -8,9 +8,11 @@ from __future__ import annotations
 import datetime as dt
 import hmac
 import html
+import ipaddress
 import json
 import os
 import re
+import socket
 import time
 import urllib.robotparser
 import xml.etree.ElementTree as ET
@@ -177,8 +179,28 @@ def normalize_training_rules(raw: Any) -> dict[str, Any]:
     return base
 
 
+def _is_private_host(host: str) -> bool:
+    h = (host or "").strip().lower().strip("[]")
+    if not h or h in {"localhost", "127.0.0.1", "0.0.0.0", "::1"} or h.endswith(".local") or h.endswith(".internal"):
+        return True
+    try:
+        ip = ipaddress.ip_address(h)
+        return ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast
+    except ValueError:
+        pass
+    try:
+        for info in socket.getaddrinfo(h, None):
+            ip_str = info[4][0]
+            ip = ipaddress.ip_address(ip_str)
+            if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast:
+                return True
+    except Exception:
+        pass
+    return False
+
+
 def normalize_url(raw_url: str) -> tuple[str | None, str | None]:
-    """Validate and normalize a public HTTP/HTTPS URL."""
+    """Validate and normalize a public HTTP/HTTPS URL with SSRF protection."""
     cleaned = (raw_url or "").strip()
     if not cleaned:
         return None, "Please enter a website URL to audit."
@@ -188,8 +210,8 @@ def normalize_url(raw_url: str) -> tuple[str | None, str | None]:
     if parsed.scheme.lower() not in {"http", "https"} or not parsed.netloc:
         return None, "That doesn't look like a valid web address (example: https://example.com)."
     host = (parsed.hostname or "").lower()
-    if host in {"localhost", "127.0.0.1", "0.0.0.0", "::1"} or host.endswith(".local"):
-        return None, "Please enter a public website URL (local/loopback addresses cannot be audited)."
+    if _is_private_host(host):
+        return None, "Please enter a public website URL (local or private network addresses cannot be audited)."
     return parsed.geturl(), None
 
 
@@ -934,6 +956,7 @@ def build_issues_and_scores(
     sitemap_info: dict[str, Any],
     broken_links: list[dict[str, Any]],
     psi_data: dict[str, Any],
+    scoring_weights: dict[str, int] | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     issues: list[dict[str, Any]] = []
     idx = 0
@@ -1122,7 +1145,19 @@ def build_issues_and_scores(
     tech_score = max(0, min(100, round(tech_score)))
     off_page_score = max(0, min(100, round(off_page_score)))
     perf_score = max(0, min(100, round(perf_score)))
-    overall = max(0, min(100, round(0.30 * on_page_score + 0.30 * tech_score + 0.25 * perf_score + 0.15 * off_page_score)))
+    w = scoring_weights or {"on_page": 30, "technical": 30, "performance": 25, "off_page": 15}
+    w_op = max(0, int(w.get("on_page", 30)))
+    w_tc = max(0, int(w.get("technical", 30)))
+    w_pf = max(0, int(w.get("performance", 25)))
+    w_of = max(0, int(w.get("off_page", 15)))
+    w_sum = max(1, w_op + w_tc + w_pf + w_of)
+    overall = max(
+        0,
+        min(
+            100,
+            round((w_op * on_page_score + w_tc * tech_score + w_pf * perf_score + w_of * off_page_score) / w_sum),
+        ),
+    )
 
     rank = {"Critical": 0, "High": 1, "Medium": 2, "Low": 3, "Passed": 4}
     issues.sort(key=lambda x: rank.get(x["severity"], 5))
@@ -1134,6 +1169,7 @@ def build_issues_and_scores(
         "off_page": off_page_score,
         "performance": perf_score,
         "performance_source": perf_source,
+        "weights": {"on_page": w_op, "technical": w_tc, "performance": w_pf, "off_page": w_of},
     }
 
 
@@ -1144,6 +1180,7 @@ def run_complete_audit(
     training_rules: dict[str, Any],
     psi_key: str,
     opr_key: str,
+    scoring_weights: dict[str, int] | None = None,
 ) -> dict[str, Any]:
     norm_url, err = normalize_url(raw_url)
     if err or not norm_url:
@@ -1229,7 +1266,7 @@ def run_complete_audit(
         psi_data = f_psi.result()
         opr_data = f_opr.result()
 
-    issues, scores = build_issues_and_scores(primary, crawled_pages, robots_info, sitemap_info, checked_links, psi_data)
+    issues, scores = build_issues_and_scores(primary, crawled_pages, robots_info, sitemap_info, checked_links, psi_data, scoring_weights=scoring_weights)
     # Trim link arrays before sending JSON to browser
     primary_compact = {k: v for k, v in primary.items() if k not in {"internal_links", "external_links"}}
 

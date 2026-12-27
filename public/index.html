@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google SEO Audit Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc; --card: #ffffff; --border: #e2e8f0; --text: #0f172a; --muted: #475569;
+      --green: #16a34a; --amber: #d97706; --red: #dc2626; --blue: #2563eb; --purple: #7c3aed;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--text); }
+    .container { max-width: 1320px; margin: 0 auto; padding: 1.2rem 1.2rem 3.5rem; }
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 48%, #0284c7 100%);
+      border-radius: 18px; padding: 1.5rem 1.8rem; color: #fff;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.16); margin-bottom: 1rem;
+    }
+    .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+    .hero-badge {
+      display: inline-block; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 999px; padding: 0.22rem 0.75rem; font-size: 0.72rem; font-weight: 700; margin-bottom: 0.5rem;
+    }
+    .hero h1 { margin: 0 0 0.3rem; font-size: 1.75rem; font-weight: 800; }
+    .hero p { margin: 0; font-size: 0.92rem; color: rgba(241,245,249,0.92); max-width: 780px; line-height: 1.48; }
+    .hero-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+    .role-badge {
+      display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.35rem 0.75rem; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 700; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3);
+    }
+    .role-superadmin { background: rgba(124,58,237,0.45); border-color: rgba(221,214,254,0.6); }
+    .btn {
+      border: 1px solid var(--border); background: #fff; color: var(--text); border-radius: 10px;
+      padding: 0.5rem 0.88rem; font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: 0.15s;
+    }
+    .btn:hover:not(:disabled) { background: #f1f5f9; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+    .btn-primary:hover:not(:disabled) { background: #1d4ed8; }
+    .btn-success { background: #16a34a; color: #fff; border-color: #16a34a; }
+    .btn-success:hover:not(:disabled) { background: #15803d; }
+    .btn-danger { background: #dc2626; color: #fff; border-color: #dc2626; }
+    .btn-danger:hover:not(:disabled) { background: #b91c1c; }
+    .btn-purple { background: #7c3aed; color: #fff; border-color: #7c3aed; }
+    .btn-purple:hover:not(:disabled) { background: #6d28d9; }
+    .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.28); }
+    .btn-ghost:hover { background: rgba(255,255,255,0.24); }
+    .btn-sm { padding: 0.28rem 0.6rem; font-size: 0.78rem; border-radius: 8px; }
+
+    .mode-bar { display: flex; gap: 0.55rem; flex-wrap: wrap; margin-bottom: 1rem; background: #fff; border: 1px solid var(--border); padding: 0.45rem; border-radius: 14px; }
+    .mode-btn {
+      border: none; background: transparent; padding: 0.62rem 1.05rem; border-radius: 10px;
+      font-weight: 700; font-size: 0.89rem; color: var(--muted); cursor: pointer; transition: 0.15s;
+    }
+    .mode-btn:hover { background: #f1f5f9; color: var(--text); }
+    .mode-btn.active { background: #1e3a8a; color: #fff; box-shadow: 0 4px 10px rgba(30,58,138,0.22); }
+    .mode-btn.active-purple { background: #6d28d9; color: #fff; box-shadow: 0 4px 10px rgba(109,40,217,0.25); }
+
+    .samples { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.85rem; align-items: center; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1.05rem 1.2rem; margin-bottom: 1rem; box-shadow: 0 2px 10px rgba(15,23,42,0.03); }
+    .audit-form { display: grid; grid-template-columns: 2.3fr 1.5fr 1fr auto; gap: 0.75rem; align-items: end; }
+    .spider-form { display: grid; grid-template-columns: 2.2fr 1.2fr 0.9fr 0.7fr auto; gap: 0.7rem; align-items: end; }
+    @media (max-width: 920px) { .audit-form, .spider-form { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.77rem; font-weight: 700; color: var(--muted); margin-bottom: 0.26rem; }
+    input[type="text"], input[type="number"], input[type="password"], textarea, select {
+      width: 100%; border: 1px solid #cbd5e1; border-radius: 9px; padding: 0.54rem 0.72rem; font-size: 0.89rem; font-family: inherit;
+    }
+    .grid-5 { display: grid; grid-template-columns: 1.25fr repeat(4, 1fr); gap: 0.85rem; margin: 1rem 0; }
+    .grid-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 0.65rem; margin-bottom: 0.9rem; }
+    @media (max-width: 960px) { .grid-5 { grid-template-columns: repeat(2, 1fr); } }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+    .pillar-card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 1rem 1.1rem; }
+    .pillar-score { font-size: 2rem; font-weight: 800; line-height: 1.1; margin: 0.25rem 0; }
+    .kpi-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 0.75rem 0.85rem; }
+    .kpi-val { font-size: 1.45rem; font-weight: 800; line-height: 1.15; }
+    .kpi-lbl { font-size: 0.73rem; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-top: 0.15rem; }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 0.42rem; border-bottom: 2px solid var(--border); margin: 1.05rem 0 0.9rem; padding-bottom: 0.48rem; }
+    .tab-btn { background: transparent; border: none; padding: 0.5rem 0.85rem; font-weight: 700; font-size: 0.84rem; color: var(--muted); cursor: pointer; border-radius: 9px; }
+    .tab-btn.active { background: #eff6ff; color: #1d4ed8; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .filter-pill {
+      border: 1px solid var(--border); background: #fff; color: var(--muted); border-radius: 999px;
+      padding: 0.3rem 0.72rem; font-size: 0.77rem; font-weight: 700; cursor: pointer;
+    }
+    .filter-pill.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+    .pill { display: inline-flex; align-items: center; gap: 0.28rem; padding: 0.22rem 0.62rem; border-radius: 999px; font-size: 0.76rem; font-weight: 600; margin: 0.14rem 0.24rem 0.14rem 0; border: 1px solid transparent; }
+    .pill-pass { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+    .pill-warn { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+    .pill-fail { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+    .pill-info { background: #eff6ff; color: #1e40af; border-color: #bfdbfe; }
+    .pill-purple { background: #f5f3ff; color: #5b21b6; border-color: #ddd6fe; }
+    .issue-card { background: #fff; border: 1px solid var(--border); border-left: 5px solid #94a3b8; border-radius: 12px; padding: 0.92rem 1.05rem; margin-bottom: 0.68rem; display: flex; justify-content: space-between; gap: 1rem; }
+    .issue-critical { border-left-color: #dc2626; } .issue-high { border-left-color: #ea580c; }
+    .issue-medium { border-left-color: #d97706; } .issue-low { border-left-color: #2563eb; }
+    .issue-passed { border-left-color: #16a34a; background: #f8fafc; }
+    .bar-row { display: grid; grid-template-columns: 140px 1fr 48px; gap: 0.6rem; align-items: center; margin-bottom: 0.45rem; font-size: 0.84rem; }
+    .bar-track { background: #e2e8f0; border-radius: 999px; height: 13px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+    .serp-box { background: #fff; border: 1px solid #dadce0; border-radius: 12px; padding: 1.05rem 1.2rem; }
+    .serp-mobile { max-width: 390px; margin: 0 auto; }
+    .serp-title { font-size: 1.2rem; color: #1a0dab; font-weight: 500; margin: 0.25rem 0; }
+    .serp-desc { font-size: 0.86rem; color: #4d5156; line-height: 1.45; }
+    .copy-viewer { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.15rem; max-height: 430px; overflow-y: auto; line-height: 1.7; font-size: 0.92rem; }
+    mark.hl-kw { background: #fef08a; color: #713f12; padding: 0.05rem 0.22rem; border-radius: 4px; font-weight: 600; }
+    mark.hl-must { background: #bbf7d0; color: #14532d; padding: 0.05rem 0.22rem; border-radius: 4px; font-weight: 600; }
+    mark.hl-avoid { background: #fecaca; color: #7f1d1d; padding: 0.05rem 0.22rem; border-radius: 4px; font-weight: 600; }
+    mark.hl-custom { background: #bfdbfe; color: #1e3a8a; padding: 0.05rem 0.22rem; border-radius: 4px; font-weight: 600; }
+    .social-card { border: 1px solid #cbd5e1; border-radius: 12px; overflow: hidden; background: #fff; max-width: 520px; }
+    .social-card img { width: 100%; max-height: 250px; object-fit: cover; display: block; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
+    th, td { text-align: left; padding: 0.48rem 0.6rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: #f8fafc; font-weight: 700; color: var(--muted); position: sticky; top: 0; z-index: 1; }
+    .spider-table-wrap { max-height: 540px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; }
+    .url-cell { max-width: 280px; word-break: break-all; }
+    .text-cell { max-width: 220px; }
+    .hidden { display: none !important; }
+    .lock-overlay {
+      position: fixed; inset: 0;
+      background: linear-gradient(135deg, rgba(15,23,42,0.96) 0%, rgba(30,58,138,0.94) 55%, rgba(2,132,199,0.92) 100%);
+      display: flex; align-items: center; justify-content: center; z-index: 999; padding: 1rem; overflow-y: auto;
+    }
+    .lock-box { background: #fff; border-radius: 20px; padding: 2rem; max-width: 450px; width: 100%; box-shadow: 0 28px 60px rgba(0,0,0,0.34); }
+    .setup-note { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; border-radius: 12px; padding: 0.85rem 1rem; font-size: 0.82rem; line-height: 1.5; margin-top: 0.8rem; }
+    .chat-msg { padding: 0.75rem 0.95rem; border-radius: 10px; margin-bottom: 0.6rem; font-size: 0.89rem; line-height: 1.5; white-space: pre-wrap; }
+    .chat-user { background: #eff6ff; border: 1px solid #bfdbfe; }
+    .chat-ai { background: #f8fafc; border: 1px solid var(--border); }
+    .spinner { display: inline-block; width: 15px; height: 15px; border: 2.5px solid #cbd5e1; border-top-color: #2563eb; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .alert-warn { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; border-radius: 10px; padding: 0.7rem 0.9rem; font-size: 0.84rem; margin-bottom: 0.85rem; }
+    .alert-ok { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; border-radius: 10px; padding: 0.7rem 0.9rem; font-size: 0.84rem; margin-bottom: 0.85rem; }
+  </style>
+</head>
+<body>
+  <!-- MANDATORY SECURITY LOGIN SCREEN -->
+  <div id="lockScreen" class="lock-overlay">
+    <div class="lock-box">
+      <div style="text-align:center;">
+        <div style="font-size:2.4rem;">🔐</div>
+        <h2 style="margin:0.35rem 0 0.25rem;">Google SEO Audit Studio</h2>
+        <p style="color:#475569;font-size:0.88rem;margin:0 0 1.15rem;">Sign in with your account to access the SEO Audit &amp; Spider Studio.</p>
+      </div>
+      <div id="setupBanner" class="setup-note hidden">
+        <strong>One-Time Security Setup Needed</strong><br/>
+        Go to <b>Vercel → Settings → Environment Variables</b>, add these, then click <b>Redeploy</b>:
+        <ul style="margin:0.45rem 0 0;padding-left:1.2rem;">
+          <li><code>SUPERADMIN_USER</code> = <code>superadmin</code></li>
+          <li><code>SUPERADMIN_PASS</code> = <i>(your strong admin password)</i></li>
+          <li><code>USER_PASS</code> = <i>(optional shared password for normal users)</i></li>
+        </ul>
+      </div>
+      <form onsubmit="event.preventDefault(); doLogin();" style="margin-top:0.85rem;">
+        <label for="loginUser">Username</label>
+        <input id="loginUser" type="text" autocomplete="username" placeholder="e.g. superadmin or your name" style="margin-bottom:0.75rem;" />
+        <label for="loginPass">Password</label>
+        <input id="loginPass" type="password" autocomplete="current-password" placeholder="Enter password..." style="margin-bottom:0.9rem;" />
+        <button id="loginBtn" type="submit" class="btn btn-primary" style="width:100%;padding:0.68rem;">Sign In</button>
+      </form>
+      <div id="lockError" style="color:#dc2626;font-size:0.84rem;margin-top:0.65rem;text-align:center;"></div>
+      <div style="font-size:0.75rem;color:#64748b;text-align:center;margin-top:1rem;line-height:1.4;">
+        Normal users see the SEO Audit &amp; Screaming Frog Spider.<br/>
+        Superadmins also unlock the Bot Training &amp; Control Dashboard.
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="appRoot" class="container hidden">
+    <div class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="hero-badge">100% LEGAL • SCREAMING FROG SPIDER • REAL-TIME GOOGLE APIS</div>
+          <h1>Google SEO Audit Studio</h1>
+          <p>Polite robots.txt-compliant crawler, unlimited Screaming Frog-style Spider, deep word-by-word copy audit, Technical &amp; Core Web Vitals, social previews, and Gemini 2.5 Flash coaching.</p>
+        </div>
+        <div class="hero-actions">
+          <span id="userBadge" class="role-badge"></span>
+          <button id="btnAdminTop" class="btn btn-purple hidden" onclick="switchMode('admin')">🛡️ Superadmin</button>
+          <button id="btnSecretsTop" class="btn btn-ghost hidden" onclick="toggleDrawer('secretsDrawer')">⚙️ API Keys</button>
+          <button class="btn btn-ghost" onclick="doLogout()">🚪 Logout</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUPERADMIN ONLY SECRETS DRAWER -->
+    <div id="secretsDrawer" class="panel hidden">
+      <strong>Hidden-Secret Configuration Status (Superadmin Only)</strong>
+      <p style="font-size:0.83rem;color:#475569;margin:0.3rem 0 0.7rem;">Owner keys stored in Vercel Environment Variables or <code>.env</code> are never sent to the browser.</p>
+      <div id="secretsStatusGrid" class="grid-2"></div>
+    </div>
+
+    <!-- MODE BAR -->
+    <div class="mode-bar">
+      <button id="modeAuditBtn" class="mode-btn active" onclick="switchMode('audit')">⚡ Quick SEO Audit</button>
+      <button id="modeSpiderBtn" class="mode-btn" onclick="switchMode('spider')">🕷️ Screaming Frog Spider (Unlimited)</button>
+      <button id="modeAdminBtn" class="mode-btn hidden" onclick="switchMode('admin')">🛡️ Superadmin Dashboard</button>
+    </div>
+
+    <!-- ==================== MODE 1: QUICK SEO AUDIT ==================== -->
+    <div id="modeAudit">
+      <div class="samples">
+        <strong style="font-size:0.83rem;color:#475569;">Quick-Test Samples:</strong>
+        <button class="btn" onclick="fillSample('https://en.wikipedia.org/wiki/Search_engine_optimization','search engine optimization')">⚡ Wikipedia (SEO)</button>
+        <button class="btn" onclick="fillSample('https://developers.google.com/search/docs/fundamentals/seo-starter-guide','seo starter guide')">⚡ Google Search Docs</button>
+        <button class="btn" onclick="fillSample('https://streamlit.io','streamlit')">⚡ Streamlit</button>
+        <button class="btn" onclick="fillSample('https://example.com','example domain')">⚡ Example.com</button>
+      </div>
+
+      <div class="panel">
+        <div class="audit-form">
+          <div>
+            <label for="urlInput">Public Website URL</label>
+            <input id="urlInput" type="text" value="https://example.com" placeholder="https://example.com" />
+          </div>
+          <div>
+            <label for="kwInput">Target Keyword (Optional)</label>
+            <input id="kwInput" type="text" placeholder="e.g. seo starter guide" />
+          </div>
+          <div>
+            <label for="crawlLimit">Quick Crawl Pages: <span id="crawlVal">3</span></label>
+            <input id="crawlLimit" type="range" min="1" max="15" value="3" oninput="document.getElementById('crawlVal').textContent=this.value" />
+          </div>
+          <button id="runAuditBtn" class="btn btn-primary" onclick="runAudit()">🚀 Run SEO Audit</button>
+        </div>
+        <div id="auditStatus" style="margin-top:0.65rem;font-size:0.88rem;"></div>
+      </div>
+
+      <div id="resultsRoot" class="hidden">
+        <div class="grid-5" id="scoreCards"></div>
+        <div style="display:flex;gap:0.6rem;flex-wrap:wrap;align-items:center;margin-bottom:0.5rem;">
+          <button class="btn" onclick="downloadMarkdown()">📄 Export Report (.md)</button>
+          <button class="btn" onclick="downloadCsv()">📊 Export Issues (.csv)</button>
+          <span id="auditMetaText" style="font-size:0.82rem;color:#475569;"></span>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab(0)">📋 Action Plan &amp; Errors</button>
+          <button class="tab-btn" onclick="switchTab(1)">🔎 SERP Preview &amp; Word-by-Word</button>
+          <button class="tab-btn" onclick="switchTab(2)">⚙️ Technical &amp; Speed</button>
+          <button class="tab-btn" onclick="switchTab(3)">🌐 Off-Page &amp; Social Preview</button>
+          <button class="tab-btn" onclick="switchTab(4)">🤖 AI Coach &amp; Live Google Updates</button>
+        </div>
+
+        <div id="tab0" class="tab-pane active"></div>
+        <div id="tab1" class="tab-pane"></div>
+        <div id="tab2" class="tab-pane"></div>
+        <div id="tab3" class="tab-pane"></div>
+        <div id="tab4" class="tab-pane"></div>
+      </div>
+    </div>
+
+    <!-- ==================== MODE 2: SCREAMING FROG SPIDER ==================== -->
+    <div id="modeSpider" class="hidden">
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.7rem;">
+          <div>
+            <strong style="font-size:1.05rem;">🕷️ Screaming Frog-Style Spider Crawler</strong>
+            <div style="font-size:0.82rem;color:#475569;">Polite, batched serverless crawling — auto-loads <code>sitemap.xml</code>, respects <code>robots.txt</code>, and detects duplicate Titles, Meta Descriptions, H1s, Redirects, 4xx/5xx, Canonical &amp; Indexability issues across unlimited pages.</div>
+          </div>
+        </div>
+        <div class="spider-form">
+          <div>
+            <label for="spiderUrl">Start Website URL</label>
+            <input id="spiderUrl" type="text" placeholder="https://example.com" />
+          </div>
+          <div>
+            <label for="spiderKw">Target Keyword (Optional)</label>
+            <input id="spiderKw" type="text" placeholder="e.g. seo guide" />
+          </div>
+          <div>
+            <label for="spiderLimit">Page Limit</label>
+            <select id="spiderLimit">
+              <option value="50">50 Pages</option>
+              <option value="250" selected>250 Pages</option>
+              <option value="500">500 Pages</option>
+              <option value="1000">1,000 Pages</option>
+              <option value="0">♾️ Unlimited (All Found)</option>
+            </select>
+          </div>
+          <div>
+            <label for="spiderBatch">Batch Speed</label>
+            <select id="spiderBatch">
+              <option value="2">Gentle (2x)</option>
+              <option value="4" selected>Fast (4x)</option>
+              <option value="6">Turbo (6x)</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <button id="spiderStartBtn" class="btn btn-primary" onclick="startSpider()">▶ Start Crawl</button>
+            <button id="spiderPauseBtn" class="btn hidden" onclick="togglePauseSpider()">⏸ Pause</button>
+            <button id="spiderStopBtn" class="btn btn-danger hidden" onclick="stopSpider()">■ Stop</button>
+          </div>
+        </div>
+        <div id="spiderStatusBar" style="margin-top:0.75rem;font-size:0.84rem;"></div>
+        <div class="bar-track" style="height:10px;margin-top:0.45rem;">
+          <div id="spiderProgressFill" class="bar-fill" style="width:0%;background:#2563eb;"></div>
+        </div>
+      </div>
+
+      <div id="spiderKpis" class="grid-kpi"></div>
+
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.65rem;">
+          <div id="spiderFilterPills" style="display:flex;flex-wrap:wrap;gap:0.35rem;"></div>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <button class="btn btn-success btn-sm" onclick="exportSpiderCsv()">📊 Export Screaming Frog CSV</button>
+            <button class="btn btn-sm" onclick="clearSpider()">🗑️ Clear</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:0.6rem;align-items:center;flex-wrap:wrap;margin-bottom:0.65rem;">
+          <input id="spiderSearch" type="text" placeholder="Filter by URL, Title, H1, or issue..." style="max-width:340px;" oninput="spider.page=1; renderSpiderTable();" />
+          <span id="spiderPageMeta" style="font-size:0.81rem;color:#475569;"></span>
+          <div style="margin-left:auto;display:flex;gap:0.35rem;">
+            <button class="btn btn-sm" onclick="spider.page=Math.max(1,spider.page-1); renderSpiderTable();">← Prev</button>
+            <button class="btn btn-sm" onclick="spider.page++; renderSpiderTable();">Next →</button>
+          </div>
+        </div>
+        <div class="spider-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>URL</th>
+                <th>Status</th>
+                <th>Indexability</th>
+                <th>Title (Len)</th>
+                <th>Meta Desc (Len)</th>
+                <th>H1 (#)</th>
+                <th>Words</th>
+                <th>Canonical</th>
+                <th>Alt Miss</th>
+                <th>In / Out</th>
+                <th>ms</th>
+                <th>Issues</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="spiderTableBody">
+              <tr><td colspan="13" style="text-align:center;color:#64748b;padding:1.5rem;">Enter a website URL above and click <b>Start Crawl</b> to spider the site.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODE 3: SUPERADMIN DASHBOARD ==================== -->
+    <div id="modeAdmin" class="hidden">
+      <div id="adminRoot"></div>
+    </div>
+  </div>
+
+<script>
+const NICHE_PRESETS = {
+  "General Authority Website": {
+    niche: "General Authority Website", min_word_count: 600,
+    custom_instructions: "Prioritize Google Helpful Content & People-First standards, clear scannable headings, direct answers near the top, and strong internal linking.",
+    must_include: [{ word: "contact", reason: "Signals real-world accountability and supports Google E-E-A-T trust." }],
+    avoid_words: [{ word: "click here", reason: "Vague anchor text hurts accessibility." }, { word: "guarantee #1", reason: "Unrealistic SEO claims reduce trust." }]
+  },
+  "Local Service Business": {
+    niche: "Local Service Business", min_word_count: 500,
+    custom_instructions: "Focus on Local SEO: city/service area mentions, NAP visibility, LocalBusiness schema, and clear CTAs.",
+    must_include: [{ word: "service", reason: "Clarifies core offering for local search intent." }, { word: "contact", reason: "Essential for local E-E-A-T legitimacy." }],
+    avoid_words: [{ word: "cheap", reason: "Can erode brand positioning." }]
+  },
+  "SaaS / B2B Software": {
+    niche: "SaaS / B2B Software", min_word_count: 800,
+    custom_instructions: "Emphasize product clarity, use-case headings, security/compliance trust signals, and SoftwareApplication schema.",
+    must_include: [{ word: "pricing", reason: "High-intent commercial navigation." }, { word: "security", reason: "Critical B2B trust signal." }],
+    avoid_words: [{ word: "synergy", reason: "Vague jargon reduces readability." }]
+  },
+  "E-Commerce Store": {
+    niche: "E-Commerce Store", min_word_count: 400,
+    custom_instructions: "Audit for Product/Offer schema, shipping and returns transparency, descriptive image alt text, and Core Web Vitals.",
+    must_include: [{ word: "shipping", reason: "Builds buyer trust." }, { word: "returns", reason: "Key e-commerce reassurance signal." }],
+    avoid_words: [{ word: "out of stock", reason: "Guide users to alternatives instead." }]
+  },
+  "Editorial Blog / Publisher": {
+    niche: "Editorial Blog / Publisher", min_word_count: 1000,
+    custom_instructions: "Enforce named author bylines, updated dates, primary citations, Article schema, and high readability.",
+    must_include: [{ word: "updated", reason: "Freshness transparency for readers." }],
+    avoid_words: [{ word: "in conclusion", reason: "Use a specific action-oriented subheading instead." }]
+  },
+  "Healthcare / Finance (YMYL)": {
+    niche: "Healthcare / Finance (YMYL)", min_word_count: 900,
+    custom_instructions: "Apply strict Google YMYL E-E-A-T standards: credentialed reviewer/author, disclaimers, primary citations, and privacy policy.",
+    must_include: [{ word: "reviewed", reason: "Demonstrates expert review for YMYL." }, { word: "privacy", reason: "Mandatory compliance trust signal." }],
+    avoid_words: [{ word: "guaranteed cure", reason: "Violates YMYL accuracy expectations." }]
+  }
+};
+
+let state = {
+  token: localStorage.getItem("seo_auth_token") || "",
+  user: null,
+  status: null,
+  mode: "audit",
+  audit: null,
+  doneIssues: {},
+  chatHistory: [],
+  feeds: null,
+  serpDevice: "Desktop",
+  customHighlight: "",
+  adminData: null,
+  adminSuggestions: [],
+  adminSubTab: "overview",
+  adminMsg: "",
+};
+
+const spider = {
+  running: false,
+  paused: false,
+  stopFlag: false,
+  origin: "",
+  robotsText: "",
+  robotsRestricted: false,
+  crawlDelayMs: 0,
+  limit: 250,
+  batchSize: 4,
+  targetKeyword: "",
+  visited: new Set(),
+  queuedSet: new Set(),
+  queue: [],
+  rows: [],
+  inlinks: {},
+  filter: "ALL",
+  page: 1,
+  pageSize: 100,
+};
+
+function esc(s) {
+  return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+function scoreColor(n) { return n >= 85 ? "#16a34a" : (n >= 60 ? "#d97706" : "#dc2626"); }
+function scoreGrade(n) { return n >= 90 ? "Excellent" : (n >= 75 ? "Good" : (n >= 55 ? "Needs Work" : "Critical")); }
+function pill(text, kind="info") {
+  const icon = {pass:"✓", warn:"!", fail:"✕", info:"•", purple:"★"}[kind] || "•";
+  return `<span class="pill pill-${kind}">${icon} ${esc(text)}</span>`;
+}
+function toggleDrawer(id) { document.getElementById(id).classList.toggle("hidden"); }
+function fillSample(u, kw) { document.getElementById("urlInput").value = u; document.getElementById("kwInput").value = kw; }
+function isSuperadmin() { return state.user && state.user.role === "superadmin"; }
+
+function getHeaders() {
+  const h = { "Content-Type": "application/json" };
+  if (state.token) h["Authorization"] = "Bearer " + state.token;
+  if (isSuperadmin()) {
+    const g = sessionStorage.getItem("user_GEMINI_API_KEY");
+    const p = sessionStorage.getItem("user_PAGESPEED_API_KEY");
+    const o = sessionStorage.getItem("user_OPEN_PAGERANK_API_KEY");
+    if (g) h["X-User-Gemini-Key"] = g;
+    if (p) h["X-User-Psi-Key"] = p;
+    if (o) h["X-User-Opr-Key"] = o;
+  }
+  return h;
+}
+
+function switchTab(idx) {
+  document.querySelectorAll(".tab-btn").forEach((b,i)=>b.classList.toggle("active", i===idx));
+  document.querySelectorAll(".tab-pane").forEach((p,i)=>p.classList.toggle("active", i===idx));
+}
+
+function switchMode(mode) {
+  if (mode === "admin" && !isSuperadmin()) return;
+  state.mode = mode;
+  document.getElementById("modeAudit").classList.toggle("hidden", mode !== "audit");
+  document.getElementById("modeSpider").classList.toggle("hidden", mode !== "spider");
+  document.getElementById("modeAdmin").classList.toggle("hidden", mode !== "admin");
+
+  document.getElementById("modeAuditBtn").className = "mode-btn" + (mode === "audit" ? " active" : "");
+  document.getElementById("modeSpiderBtn").className = "mode-btn" + (mode === "spider" ? " active" : "");
+  const adminBtn = document.getElementById("modeAdminBtn");
+  adminBtn.className = "mode-btn" + (mode === "admin" ? " active-purple" : "") + (isSuperadmin() ? "" : " hidden");
+
+  if (mode === "admin" && isSuperadmin()) loadAdminDashboard();
+}
+
+// ==================== AUTH ====================
+async function init() {
+  try {
+    const res = await fetch("/api/status", { headers: getHeaders() });
+    const data = await res.json();
+    state.status = data;
+    document.getElementById("setupBanner").classList.toggle("hidden", !!data.auth_configured);
+    if (data.authenticated && data.user) {
+      enterApp(data.user, data);
+    } else {
+      state.token = "";
+      localStorage.removeItem("seo_auth_token");
+      showLogin();
+    }
+  } catch (e) {
+    showLogin();
+  }
+}
+
+function showLogin() {
+  document.getElementById("lockScreen").classList.remove("hidden");
+  document.getElementById("appRoot").classList.add("hidden");
+}
+
+function enterApp(user, statusData) {
+  state.user = user;
+  document.getElementById("lockScreen").classList.add("hidden");
+  document.getElementById("appRoot").classList.remove("hidden");
+
+  const badge = document.getElementById("userBadge");
+  const sa = user.role === "superadmin";
+  badge.textContent = (sa ? "🛡️ " : "👤 ") + user.username + (sa ? " (SUPERADMIN)" : " (USER)");
+  badge.className = "role-badge" + (sa ? " role-superadmin" : "");
+
+  // Show admin controls ONLY to superadmin
+  document.getElementById("btnAdminTop").classList.toggle("hidden", !sa);
+  document.getElementById("btnSecretsTop").classList.toggle("hidden", !sa);
+  document.getElementById("modeAdminBtn").classList.toggle("hidden", !sa);
+  if (!sa) {
+    document.getElementById("secretsDrawer").classList.add("hidden");
+    switchMode("audit");
+  } else {
+    renderSecretsDrawer();
+  }
+  renderSpiderKpis();
+  renderSpiderFilterPills();
+  loadFeeds();
+}
+
+async function doLogin() {
+  const username = document.getElementById("loginUser").value.trim();
+  const password = document.getElementById("loginPass").value;
+  const errEl = document.getElementById("lockError");
+  const btn = document.getElementById("loginBtn");
+  errEl.textContent = "";
+  btn.disabled = true;
+  try {
+    const res = await fetch("/api/auth", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "login", username, password })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || "Login failed.");
+    state.token = data.token;
+    localStorage.setItem("seo_auth_token", data.token);
+    document.getElementById("loginPass").value = "";
+    // Fetch full status (with superadmin secrets flags if applicable)
+    const stRes = await fetch("/api/status", { headers: getHeaders() });
+    state.status = await stRes.json();
+    enterApp(data.user, state.status);
+  } catch (e) {
+    errEl.textContent = e.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function doLogout() {
+  stopSpider();
+  state.token = "";
+  state.user = null;
+  state.audit = null;
+  state.adminData = null;
+  localStorage.removeItem("seo_auth_token");
+  document.getElementById("resultsRoot").classList.add("hidden");
+  showLogin();
+}
+
+function renderSecretsDrawer() {
+  if (!isSuperadmin()) return;
+  const s = (state.status && state.status.secrets) || {};
+  const defs = [
+    ["GEMINI_API_KEY", "Gemini 2.5 Flash AI Coach"],
+    ["PAGESPEED_API_KEY", "PageSpeed Insights v5 (Optional)"],
+    ["OPEN_PAGERANK_API_KEY", "Open PageRank API (Optional)"]
+  ];
+  document.getElementById("secretsStatusGrid").innerHTML = defs.map(([k, label]) => {
+    if (s[k]) return `<div>${pill(label + ": Configured by Owner (Hidden)", "pass")}</div>`;
+    const hasSess = !!sessionStorage.getItem("user_" + k);
+    return `<div>
+      <label>${esc(label)} ${hasSess ? "(Session key set)" : "(Not set)"}</label>
+      <input type="password" placeholder="Optional browser-session key..." onchange="sessionStorage.setItem('user_${k}', this.value.trim()); renderSecretsDrawer();" />
+    </div>`;
+  }).join("");
+}
+
+// ==================== QUICK AUDIT ====================
+async function runAudit(overrideUrl) {
+  if (overrideUrl) document.getElementById("urlInput").value = overrideUrl;
+  const url = document.getElementById("urlInput").value.trim();
+  const keyword = document.getElementById("kwInput").value.trim();
+  const crawl_limit = parseInt(document.getElementById("crawlLimit").value || "1", 10);
+  const stEl = document.getElementById("auditStatus");
+  const btn = document.getElementById("runAuditBtn");
+  btn.disabled = true;
+  stEl.innerHTML = `<span class="spinner"></span> Politely checking <code>robots.txt</code>, crawling pages, applying Superadmin training rules, and querying PageSpeed Insights v5...`;
+  try {
+    const res = await fetch("/api/audit", {
+      method: "POST",
+      headers: getHeaders(),
+      body: JSON.stringify({ url, keyword, crawl_limit })
+    });
+    const data = await res.json();
+    if (res.status === 401) { doLogout(); return; }
+    if (!res.ok) throw new Error(data.error || "Audit failed");
+    state.audit = data;
+    state.doneIssues = {};
+    state.chatHistory = [];
+    stEl.innerHTML = pill("Audit Complete!", "pass");
+    renderDashboard();
+  } catch (err) {
+    stEl.innerHTML = pill(err.message, "fail");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function renderDashboard() {
+  const a = state.audit;
+  if (!a) return;
+  document.getElementById("resultsRoot").classList.remove("hidden");
+  const p = a.primary, sc = a.scores;
+  const r = 54, c = 2 * Math.PI * r, off = c * (1 - sc.overall / 100), col = scoreColor(sc.overall);
+  document.getElementById("scoreCards").innerHTML = `
+    <div class="pillar-card" style="text-align:center;">
+      <svg width="136" height="136" viewBox="0 0 136 136">
+        <circle cx="68" cy="68" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="11"/>
+        <circle cx="68" cy="68" r="${r}" fill="none" stroke="${col}" stroke-width="11" stroke-linecap="round"
+          stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}" transform="rotate(-90 68 68)"/>
+        <text x="68" y="66" text-anchor="middle" font-size="30" font-weight="800" fill="#0f172a">${sc.overall}</text>
+        <text x="68" y="86" text-anchor="middle" font-size="11" font-weight="700" fill="${col}">${scoreGrade(sc.overall).toUpperCase()}</text>
+      </svg>
+      <div style="font-size:0.84rem;font-weight:700;">Overall SEO Score</div>
+    </div>
+    ${[
+      ["On-Page", sc.on_page, `${p.readability.word_count} words • Flesch ${p.readability.flesch_score}`],
+      ["Technical", sc.technical, `${a.crawled_pages.length} page(s) • HTTP ${p.status_code}`],
+      ["Off-Page", sc.off_page, `${Object.keys(p.social_profiles).length} social • ${Object.keys(p.outbound_domains).length} domains`],
+      ["Performance", sc.performance, `${p.response_time_ms} ms TTFB`]
+    ].map(([t,val,sub])=>`
+      <div class="pillar-card" style="border-top:4px solid ${scoreColor(val)};">
+        <div style="font-size:0.76rem;font-weight:700;color:#64748b;text-transform:uppercase;">${t}</div>
+        <div class="pillar-score" style="color:${scoreColor(val)};">${val}<span style="font-size:0.95rem;color:#94a3b8;">/100</span></div>
+        <div style="font-size:0.8rem;color:#475569;">${esc(sub)}</div>
+      </div>`).join("")}
+  `;
+  document.getElementById("auditMetaText").textContent = `Audited: ${p.url} • ${a.audited_at} • Performance: ${sc.performance_source}`;
+  renderTab0(); renderTab1(); renderTab2(); renderTab3(); renderTab4();
+}
+
+function renderTab0() {
+  const a = state.audit, sc = a.scores;
+  const actionable = a.issues.filter(i => i.severity !== "Passed");
+  const doneCount = actionable.filter(i => state.doneIssues[i.id]).length;
+  const pct = actionable.length ? Math.round((doneCount / actionable.length) * 100) : 100;
+  document.getElementById("tab0").innerHTML = `
+    <div class="panel">
+      <strong>Pillar Health Breakdown</strong>
+      <div style="margin-top:0.75rem;">
+        ${[["On-Page", sc.on_page],["Technical", sc.technical],["Off-Page", sc.off_page],["Performance", sc.performance]].map(([name,val])=>`
+          <div class="bar-row"><span>${name}</span><div class="bar-track"><div class="bar-fill" style="width:${val}%;background:${scoreColor(val)};"></div></div><strong>${val}</strong></div>
+        `).join("")}
+      </div>
+      <div style="margin-top:0.7rem;font-size:0.84rem;color:#475569;">Fix Progress: <strong>${doneCount}/${actionable.length}</strong> (${pct}%)</div>
+      <div class="bar-track" style="height:10px;margin-top:0.25rem;"><div class="bar-fill" style="width:${pct}%;background:#16a34a;"></div></div>
+    </div>
+    <div class="panel" style="display:flex;gap:0.7rem;flex-wrap:wrap;">
+      <select id="sevFilter" style="max-width:190px;" onchange="filterIssues()">
+        <option value="ALL_ACTIVE">All Open Issues</option>
+        <option value="ALL">All (incl. Passed)</option>
+        <option value="Critical">Critical</option><option value="High">High</option><option value="Medium">Medium</option><option value="Low">Low</option>
+      </select>
+      <select id="catFilter" style="max-width:190px;" onchange="filterIssues()">
+        <option value="ALL">All Categories</option>
+        <option value="On-Page">On-Page</option><option value="Technical">Technical</option><option value="Off-Page">Off-Page</option><option value="Performance">Performance</option><option value="Training Rule">Training Rule</option>
+      </select>
+      <input id="issueSearch" type="text" placeholder="Search issues, evidence, or rules..." style="flex:1;min-width:220px;" oninput="filterIssues()" />
+    </div>
+    <div id="issuesList"></div>
+  `;
+  filterIssues();
+}
+
+function filterIssues() {
+  const a = state.audit;
+  const sev = document.getElementById("sevFilter").value;
+  const cat = document.getElementById("catFilter").value;
+  const q = (document.getElementById("issueSearch").value || "").toLowerCase();
+  const list = a.issues.filter(i => {
+    if (sev === "ALL_ACTIVE" && i.severity === "Passed") return false;
+    if (sev !== "ALL" && sev !== "ALL_ACTIVE" && i.severity !== sev) return false;
+    if (cat !== "ALL" && i.category !== cat) return false;
+    if (q && !(i.issue + " " + i.evidence + " " + i.rule + " " + i.fix).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const sevKind = {Critical:"fail", High:"fail", Medium:"warn", Low:"info", Passed:"pass"};
+  document.getElementById("issuesList").innerHTML = list.length ? list.map(i => {
+    const done = !!state.doneIssues[i.id];
+    return `<div class="issue-card issue-${i.severity.toLowerCase()}" style="${done ? "opacity:0.62;" : ""}">
+      <div>
+        <div>${pill(i.severity.toUpperCase(), sevKind[i.severity])} ${pill(i.category, "info")} ${done ? pill("Completed","pass") : ""}</div>
+        <div style="font-weight:700;font-size:1rem;margin:0.35rem 0;">${esc(i.issue)}</div>
+        <div style="font-size:0.87rem;color:#334155;line-height:1.45;">
+          <div><strong>Exact Evidence:</strong> ${esc(i.evidence)}</div>
+          <div><strong>Google SEO Rule / Reason:</strong> ${esc(i.rule)}</div>
+          <div><strong>Beginner-Friendly Fix:</strong> ${esc(i.fix)}</div>
+        </div>
+      </div>
+      ${i.severity !== "Passed" ? `<label style="white-space:nowrap;cursor:pointer;"><input type="checkbox" ${done ? "checked" : ""} onchange="state.doneIssues['${i.id}']=this.checked; renderTab0();" /> Done</label>` : ""}
+    </div>`;
+  }).join("") : `<div class="panel">No issues match the current filters.</div>`;
+}
+
+function renderTab1() {
+  const p = state.audit.primary, rd = p.readability, kwc = p.keyword_checks;
+  const maxUni = p.unigrams.length ? p.unigrams[0][1] : 1;
+  const maxBi = p.bigrams.length ? p.bigrams[0][1] : 1;
+  const pills = [
+    pill(`Words: ${rd.word_count} (Target ${p.training_eval.min_word_count}+)`, p.training_eval.meets_min_words ? "pass" : "warn"),
+    pill(`Flesch: ${rd.flesch_score} (${rd.readability_label})`, rd.flesch_score >= 55 ? "pass" : "warn"),
+    pill(`Reading Time: ${rd.reading_time}`, "info"),
+    pill(`H1 Count: ${p.h1_texts.length}`, p.h1_texts.length === 1 ? "pass" : "warn"),
+    pill(`Skipped Headings: ${p.skipped_heading_levels.length}`, p.skipped_heading_levels.length === 0 ? "pass" : "warn"),
+    pill(`Missing Image Alt: ${p.missing_alt_count}/${p.total_images}`, p.missing_alt_count === 0 ? "pass" : "warn")
+  ];
+  if (kwc.provided) {
+    pills.push(
+      pill("KW in Title", kwc.in_title ? "pass" : "fail"),
+      pill("KW in Meta Desc", kwc.in_meta_desc ? "pass" : "fail"),
+      pill("KW in H1", kwc.in_h1 ? "pass" : "fail"),
+      pill("KW in Subheadings", kwc.in_subheadings ? "pass" : "warn"),
+      pill("KW in URL", kwc.in_url ? "pass" : "warn"),
+      pill("KW in First 100 Words", kwc.in_first_100 ? "pass" : "fail"),
+      pill("KW in Image Alt", kwc.in_img_alt ? "pass" : "warn"),
+      pill(`Density: ${kwc.density_pct}% (${kwc.body_count}x)`, kwc.density_pct <= 3.5 ? "pass" : "warn")
+    );
+  }
+  document.getElementById("tab1").innerHTML = `
+    <div class="panel grid-2">
+      <div>
+        <strong>Google Search Snippet Simulator</strong>
+        <div style="margin:0.5rem 0;display:flex;gap:0.5rem;">
+          <button class="btn ${state.serpDevice==="Desktop"?"btn-primary":""}" onclick="state.serpDevice='Desktop'; renderTab1();">Desktop</button>
+          <button class="btn ${state.serpDevice==="Mobile"?"btn-primary":""}" onclick="state.serpDevice='Mobile'; renderTab1();">Mobile</button>
+        </div>
+        <label>Simulate Title Tag</label>
+        <input id="simTitle" type="text" value="${esc(p.title)}" oninput="updateSerpPreview()" />
+        <div id="simTitlePill" style="margin:0.35rem 0;"></div>
+        <label>Simulate Meta Description</label>
+        <textarea id="simDesc" rows="3" oninput="updateSerpPreview()">${esc(p.meta_description)}</textarea>
+        <div id="simDescPill" style="margin-top:0.35rem;"></div>
+      </div>
+      <div id="serpBoxWrap"></div>
+    </div>
+    <div class="panel"><strong>Visual On-Page &amp; Keyword Placement Checks</strong><div style="margin-top:0.5rem;">${pills.join("")}</div></div>
+    <div class="panel grid-2">
+      <div><strong>Top Unigrams</strong><div style="margin-top:0.6rem;">${p.unigrams.map(([w,c])=>`<div class="bar-row"><span>${esc(w)}</span><div class="bar-track"><div class="bar-fill" style="width:${(c/maxUni)*100}%;background:#2563eb;"></div></div><span>${c}</span></div>`).join("") || "N/A"}</div></div>
+      <div><strong>Top Bigrams</strong><div style="margin-top:0.6rem;">${p.bigrams.map(([w,c])=>`<div class="bar-row"><span>${esc(w)}</span><div class="bar-track"><div class="bar-fill" style="width:${(c/maxBi)*100}%;background:#0284c7;"></div></div><span>${c}</span></div>`).join("") || "N/A"}</div></div>
+    </div>
+    <div class="panel">
+      <strong>Heading Hierarchy (H1–H6)</strong>
+      <div style="overflow-x:auto;margin-top:0.5rem;">
+        <table><thead><tr><th>Tag</th><th>Heading Text</th><th>Words</th><th>Status</th></tr></thead>
+        <tbody>${p.headings.map(h=>`<tr><td><strong>${esc(h.level)}</strong></td><td>${esc(h.text)}</td><td>${h.words}</td><td>${esc(h.note)}</td></tr>`).join("") || "<tr><td colspan='4'>No headings found.</td></tr>"}</tbody></table>
+      </div>
+    </div>
+    <div class="panel">
+      <strong>Interactive Word-by-Word Copy Highlighter</strong>
+      <div style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;margin:0.5rem 0;">
+        <input id="hlInput" type="text" placeholder="Highlight custom words (comma-separated)..." value="${esc(state.customHighlight)}" oninput="state.customHighlight=this.value; updateCopyHighlight();" style="flex:1;min-width:220px;" />
+        <div><span class="pill" style="background:#fef08a;color:#713f12;">Target KW</span><span class="pill" style="background:#bbf7d0;color:#14532d;">Must-Include</span><span class="pill" style="background:#fecaca;color:#7f1d1d;">Avoid</span><span class="pill" style="background:#bfdbfe;color:#1e3a8a;">Custom</span></div>
+      </div>
+      <div id="copyViewer" class="copy-viewer"></div>
+    </div>
+  `;
+  updateSerpPreview();
+  updateCopyHighlight();
+}
+
+function updateSerpPreview() {
+  const p = state.audit.primary;
+  const t = document.getElementById("simTitle").value;
+  const d = document.getElementById("simDesc").value;
+  document.getElementById("simTitlePill").innerHTML = pill(`Title length: ${t.length} chars (ideal 30–60)`, t.length >= 30 && t.length <= 60 ? "pass" : (t.length > 0 ? "warn" : "fail"));
+  document.getElementById("simDescPill").innerHTML = pill(`Description length: ${d.length} chars (ideal 110–160)`, d.length >= 110 && d.length <= 160 ? "pass" : (d.length > 0 ? "warn" : "fail"));
+  const maxT = state.serpDevice === "Mobile" ? 55 : 62, maxD = state.serpDevice === "Mobile" ? 120 : 160;
+  const dt = (t || p.title || p.host).slice(0, maxT), dd = (d || p.meta_description || p.clean_text.slice(0,160)).slice(0, maxD);
+  document.getElementById("serpBoxWrap").innerHTML = `
+    <div class="serp-box ${state.serpDevice==="Mobile"?"serp-mobile":""}">
+      <div style="font-size:0.82rem;color:#202124;font-weight:600;">${esc(p.host)}</div>
+      <div style="font-size:0.74rem;color:#4d5156;">${esc(p.url)}</div>
+      <div class="serp-title">${esc(dt)}</div>
+      <div class="serp-desc">${esc(dd)}</div>
+    </div>`;
+}
+
+function updateCopyHighlight() {
+  const p = state.audit.primary;
+  let htmlOut = esc(p.clean_text || "No visible copy extracted.");
+  const specs = [];
+  if (state.audit.target_keyword) specs.push([state.audit.target_keyword, "hl-kw"]);
+  p.training_eval.must_include.forEach(m => specs.push([m.word, "hl-must"]));
+  p.training_eval.avoid_words.forEach(a => specs.push([a.word, "hl-avoid"]));
+  (state.customHighlight || "").split(",").map(s=>s.trim()).filter(Boolean).forEach(c => specs.push([c, "hl-custom"]));
+  specs.sort((a,b)=>b[0].length - a[0].length);
+  if (specs.length) {
+    const map = {}; specs.forEach(([w,c])=>map[w.toLowerCase()]=c);
+    const pat = specs.map(([w])=>esc(w).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+    const re = new RegExp(`(?<!\\w)(${pat})(?!\\w)`, "gi");
+    htmlOut = htmlOut.replace(re, m => `<mark class="${map[m.toLowerCase()] || "hl-custom"}">${m}</mark>`);
+  }
+  document.getElementById("copyViewer").innerHTML = htmlOut;
+}
+
+function renderTab2() {
+  const a = state.audit, p = a.primary, psi = a.psi;
+  const renderPsi = (label, data) => {
+    if (!data) return `<div class="panel"><strong>${label}</strong><p style="font-size:0.84rem;color:#64748b;">Metrics unavailable (rate-limited or no PSI key).</p></div>`;
+    return `<div class="panel">
+      <strong>${label}</strong>
+      <div style="margin:0.5rem 0;">${Object.entries(data.scores).map(([k,v])=>pill(`${k.replace("_"," ").toUpperCase()}: ${v ?? "N/A"}`, v>=85?"pass":(v>=60?"warn":"fail"))).join("")}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:0.6rem;font-size:0.85rem;">${Object.entries(data.cwv).map(([k,v])=>`<div style="background:#f8fafc;padding:0.45rem 0.7rem;border-radius:8px;border:1px solid #e2e8f0;"><strong>${esc(k)}</strong>: ${esc(v.display)}</div>`).join("")}</div>
+    </div>`;
+  };
+  document.getElementById("tab2").innerHTML = `
+    <div class="grid-2">${renderPsi("📱 Mobile PageSpeed Insights v5", psi.mobile)}${renderPsi("🖥️ Desktop PageSpeed Insights v5", psi.desktop)}</div>
+    <div class="panel">
+      <strong>Technical SEO Verification</strong>
+      <div style="margin-top:0.5rem;">
+        ${pill("HTTPS", p.eeat_signals.https?"pass":"fail")}
+        ${pill("Canonical Match", p.canonical_matches && p.canonical_count===1 ? "pass":"warn")}
+        ${pill(p.has_noindex ? "NOINDEX TRAP" : "Indexable", p.has_noindex?"fail":"pass")}
+        ${pill("Mobile Viewport", p.has_mobile_viewport?"pass":"fail")}
+        ${pill("Lang: " + (p.html_lang || "Missing"), p.html_lang?"pass":"warn")}
+        ${pill("Charset: " + (p.charset || "Missing"), p.charset?"pass":"warn")}
+        ${pill("Compression: " + (p.content_encoding || "None"), p.content_encoding?"pass":"warn")}
+        ${pill(a.robots.exists ? "robots.txt Found" : "No robots.txt", a.robots.exists?"pass":"warn")}
+        ${pill(a.sitemap.valid_xml ? `Sitemap (${a.sitemap.url_count} URLs)` : "Sitemap Missing", a.sitemap.valid_xml?"pass":"warn")}
+        ${pill(p.valid_json_ld_count > 0 && !p.schema_errors.length ? `JSON-LD: ${p.schema_types.join(", ") || "Valid"}` : "No Valid JSON-LD", p.valid_json_ld_count>0?"pass":"warn")}
+      </div>
+    </div>
+    <div class="panel">
+      <strong>Quick Multi-Page Crawl (${a.crawled_pages.length} page(s))</strong>
+      <div style="margin:0.3rem 0 0.6rem;font-size:0.82rem;color:#475569;">Need to crawl 100s or unlimited pages? Use the <b>🕷️ Screaming Frog Spider</b> tab above!</div>
+      <div style="overflow-x:auto;"><table><thead><tr><th>URL</th><th>Status</th><th>Time (ms)</th><th>Words</th><th>Title</th></tr></thead>
+      <tbody>${a.crawled_pages.map(c=>`<tr><td>${esc(c.final_url)}</td><td>${esc(c.status_code ?? c.error)}</td><td>${c.response_time_ms}</td><td>${c.word_count}</td><td>${esc(c.title)}</td></tr>`).join("")}</tbody></table></div>
+    </div>
+    <div class="panel">
+      <strong>Link Health Check (${a.checked_links.length} sampled)</strong>
+      <div style="overflow-x:auto;margin-top:0.5rem;"><table><thead><tr><th>Type</th><th>Target URL</th><th>Anchor</th><th>Status</th><th>Result</th></tr></thead>
+      <tbody>${a.checked_links.map(l=>`<tr><td>${esc(l.type)}</td><td>${esc(l.url)}</td><td>${esc(l.anchor)}</td><td>${esc(l.status_code)}</td><td>${pill(l.note, l.broken?"fail":"pass")}</td></tr>`).join("") || "<tr><td colspan='5'>No links checked.</td></tr>"}</tbody></table></div>
+    </div>
+  `;
+}
+
+function renderTab3() {
+  const a = state.audit, p = a.primary, og = p.og_tags, tw = p.twitter_tags, opr = a.open_pagerank;
+  const img = og["og:image"] || tw["twitter:image"] || "";
+  const title = og["og:title"] || tw["twitter:title"] || p.title || p.host;
+  const desc = og["og:description"] || tw["twitter:description"] || p.meta_description || "No Open Graph description configured.";
+  document.getElementById("tab3").innerHTML = `
+    <div class="panel grid-2">
+      <div>
+        <strong>Facebook / LinkedIn / WhatsApp Link Card Preview</strong>
+        <div class="social-card" style="margin-top:0.6rem;">
+          ${img ? `<img src="${esc(img)}" alt="OG Preview" />` : `<div style="height:150px;background:#e2e8f0;display:flex;align-items:center;justify-content:center;color:#64748b;font-weight:600;">No og:image set (1200×630 recommended)</div>`}
+          <div style="padding:0.85rem 1rem;background:#f8fafc;border-top:1px solid #e2e8f0;">
+            <div style="font-size:0.74rem;color:#64748b;text-transform:uppercase;">${esc(p.host)}</div>
+            <div style="font-weight:700;margin:0.2rem 0;">${esc(title)}</div>
+            <div style="font-size:0.84rem;color:#475569;">${esc(desc)}</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <strong>Open PageRank &amp; Social Metadata</strong>
+        <p style="font-size:0.86rem;color:#475569;">${opr.page_rank != null ? `PageRank: <strong>${opr.page_rank}/10</strong> (Global Rank #${esc(opr.global_rank)})` : esc(opr.note)}</p>
+        <div>${pill("og:title", og["og:title"]?"pass":"fail")} ${pill("og:description", og["og:description"]?"pass":"fail")} ${pill("og:image", og["og:image"]?"pass":"fail")} ${pill("twitter:card", tw["twitter:card"]?"pass":"warn")}</div>
+        <div style="margin-top:0.75rem;"><strong>Detected Social Profiles:</strong><br/>${Object.entries(p.social_profiles).map(([k,v])=>`<div>• <strong>${esc(k)}:</strong> <a href="${esc(v)}" target="_blank">${esc(v)}</a></div>`).join("") || "<span style='color:#64748b;font-size:0.85rem;'>None found on entry page.</span>"}</div>
+      </div>
+    </div>
+    <div class="panel"><strong>E-E-A-T Trust Signals</strong><div style="margin-top:0.5rem;">${Object.entries(p.eeat_signals).map(([k,v])=>pill(k.replace(/_/g," ").toUpperCase(), v?"pass":"warn")).join("")}</div></div>
+    <div class="panel"><strong>Outbound Domains (${Object.keys(p.outbound_domains).length} unique)</strong>
+      <table><thead><tr><th>Domain</th><th>Links</th></tr></thead><tbody>${Object.entries(p.outbound_domains).map(([d,c])=>`<tr><td>${esc(d)}</td><td>${c}</td></tr>`).join("") || "<tr><td colspan='2'>None</td></tr>"}</tbody></table>
+    </div>
+  `;
+}
+
+async function loadFeeds() {
+  try {
+    const r = await fetch("/api/feeds", { headers: getHeaders() });
+    if (r.ok) {
+      state.feeds = await r.json();
+      if (state.audit) renderTab4();
+    }
+  } catch (e) {}
+}
+
+function renderTab4() {
+  const f = state.feeds;
+  document.getElementById("tab4").innerHTML = `
+    <div class="grid-2">
+      <div class="panel">
+        <strong>🤖 Gemini 2.5 Flash Word-by-Word SEO Coach</strong>
+        <div style="margin:0.5rem 0;">
+          <label style="display:inline-flex;align-items:center;gap:0.4rem;cursor:pointer;">
+            <input id="groundingToggle" type="checkbox" checked /> Enable Google Search Grounding (auto-fallback)
+          </label>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.65rem;">
+          <button class="btn btn-primary" onclick="askAI('Generate a prioritized Top 6 Word-by-Word Action Plan for this page.')">✨ Generate Action Plan</button>
+          <button class="btn" onclick="askAI('Rewrite my Title and Meta Description for higher CTR.')">💬 Rewrite Title &amp; Meta</button>
+          <button class="btn" onclick="askAI('Find weak sentences in the copy and rewrite them.')">💬 Improve Copy</button>
+        </div>
+        <div id="chatBox"></div>
+        <div style="display:flex;gap:0.5rem;margin-top:0.5rem;">
+          <input id="aiInput" type="text" placeholder="Ask a follow-up question..." />
+          <button class="btn btn-primary" onclick="const v=document.getElementById('aiInput').value.trim(); if(v){document.getElementById('aiInput').value=''; askAI(v);}">Send</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;"><strong>📡 Live Official Google Updates</strong><button class="btn" onclick="loadFeeds()">🔄 Refresh</button></div>
+        ${f ? `
+          <h4 style="margin:0.75rem 0 0.35rem;">Google Search Status (Atom)</h4>
+          ${(f.status || []).slice(0,4).map(e=>`<div style="margin-bottom:0.55rem;font-size:0.84rem;"><a href="${esc(e.link)}" target="_blank"><strong>${esc(e.title)}</strong></a><div style="color:#64748b;font-size:0.75rem;">${esc(e.published)}</div></div>`).join("") || "<div style='font-size:0.84rem;color:#64748b;'>No status entries loaded.</div>"}
+          <h4 style="margin:0.75rem 0 0.35rem;">Google Search Central Blog (RSS)</h4>
+          ${(f.blog || []).slice(0,5).map(e=>`<div style="margin-bottom:0.55rem;font-size:0.84rem;"><a href="${esc(e.link)}" target="_blank"><strong>${esc(e.title)}</strong></a><div style="color:#64748b;font-size:0.75rem;">${esc(e.published)}</div><div>${esc(e.summary)}</div></div>`).join("") || "<div style='font-size:0.84rem;color:#64748b;'>No blog entries loaded.</div>"}
+        ` : "<div style='margin-top:0.6rem;color:#64748b;'>Loading official Google feeds...</div>"}
+      </div>
+    </div>
+  `;
+  renderChat();
+}
+
+function renderChat() {
+  const box = document.getElementById("chatBox");
+  if (!box) return;
+  box.innerHTML = state.chatHistory.map(m => `<div class="chat-msg ${m.role==="user"?"chat-user":"chat-ai"}">${esc(m.text)}</div>`).join("");
+}
+
+async function askAI(question) {
+  if (!state.audit) return;
+  state.chatHistory.push({ role: "user", text: question });
+  state.chatHistory.push({ role: "ai", text: "Thinking with Gemini 2.5 Flash..." });
+  renderChat();
+  const use_grounding = document.getElementById("groundingToggle")?.checked ?? true;
+  try {
+    const res = await fetch("/api/ai", {
+      method: "POST",
+      headers: getHeaders(),
+      body: JSON.stringify({ audit: state.audit, question, use_grounding })
+    });
+    const data = await res.json();
+    state.chatHistory.pop();
+    if (!res.ok || !data.ok) {
+      state.chatHistory.push({ role: "ai", text: "⚠️ " + (data.note || data.error || "Gemini API unavailable") });
+    } else {
+      const srcText = (data.sources || []).length ? "\n\nSources:\n" + data.sources.map(s=>`- ${s.title}: ${s.uri}`).join("\n") : "";
+      state.chatHistory.push({ role: "ai", text: data.text + `\n\n(${data.note})` + srcText });
+    }
+  } catch (e) {
+    state.chatHistory.pop();
+    state.chatHistory.push({ role: "ai", text: "Error: " + e.message });
+  }
+  renderChat();
+}
+
+function downloadMarkdown() {
+  const a = state.audit; if (!a) return;
+  const lines = [`# Google SEO Audit Report — ${a.primary.url}`, `Overall: ${a.scores.overall}/100`, "", ...a.issues.map(i=>`## [${i.severity}] (${i.category}) ${i.issue}\n- Evidence: ${i.evidence}\n- Rule: ${i.rule}\n- Fix: ${i.fix}\n`)];
+  const blob = new Blob([lines.join("\n")], { type: "text/markdown" });
+  const el = document.createElement("a"); el.href = URL.createObjectURL(blob); el.download = `seo-audit-${a.primary.host}.md`; el.click();
+}
+function downloadCsv() {
+  const a = state.audit; if (!a) return;
+  const q = s => `"${String(s ?? "").replace(/"/g,'""')}"`;
+  const rows = [["ID","Severity","Category","Issue","Evidence","Google Rule","Beginner Fix"], ...a.issues.map(i=>[i.id,i.severity,i.category,i.issue,i.evidence,i.rule,i.fix])];
+  const blob = new Blob([rows.map(r=>r.map(q).join(",")).join("\n")], { type: "text/csv" });
+  const el = document.createElement("a"); el.href = URL.createObjectURL(blob); el.download = `seo-issues-${a.primary.host}.csv`; el.click();
+}
+
+// ==================== SCREAMING FROG SPIDER ====================
+function canonKey(u) {
+  try {
+    const p = new URL(u);
+    p.hash = "";
+    let path = p.pathname || "/";
+    if (path !== "/" && path.endsWith("/")) path = path.slice(0, -1);
+    return (p.protocol + "//" + p.host + path + p.search).toLowerCase();
+  } catch { return String(u).toLowerCase(); }
+}
+
+function enqueueUrl(u) {
+  const k = canonKey(u);
+  if (spider.visited.has(k) || spider.queuedSet.has(k)) return;
+  spider.queuedSet.add(k);
+  spider.queue.push(u);
+}
+
+function clearSpider() {
+  if (spider.running) stopSpider();
+  spider.rows = [];
+  spider.queue = [];
+  spider.visited.clear();
+  spider.queuedSet.clear();
+  spider.inlinks = {};
+  spider.page = 1;
+  document.getElementById("spiderProgressFill").style.width = "0%";
+  document.getElementById("spiderStatusBar").innerHTML = "";
+  renderSpiderKpis();
+  renderSpiderFilterPills();
+  renderSpiderTable();
+}
+
+function togglePauseSpider() {
+  spider.paused = !spider.paused;
+  document.getElementById("spiderPauseBtn").textContent = spider.paused ? "▶ Resume" : "⏸ Pause";
+  if (!spider.paused && spider.running) spiderLoop();
+}
+
+function stopSpider() {
+  spider.stopFlag = true;
+  spider.running = false;
+  spider.paused = false;
+  document.getElementById("spiderStartBtn").disabled = false;
+  document.getElementById("spiderPauseBtn").classList.add("hidden");
+  document.getElementById("spiderStopBtn").classList.add("hidden");
+}
+
+async function startSpider() {
+  const rawUrl = document.getElementById("spiderUrl").value.trim() || document.getElementById("urlInput").value.trim();
+  if (!rawUrl) { document.getElementById("spiderStatusBar").innerHTML = pill("Enter a start URL first.", "fail"); return; }
+
+  clearSpider();
+  spider.limit = parseInt(document.getElementById("spiderLimit").value, 10); // 0 = unlimited
+  spider.batchSize = parseInt(document.getElementById("spiderBatch").value, 10) || 4;
+  spider.targetKeyword = document.getElementById("spiderKw").value.trim();
+  spider.running = true;
+  spider.paused = false;
+  spider.stopFlag = false;
+
+  document.getElementById("spiderStartBtn").disabled = true;
+  document.getElementById("spiderPauseBtn").classList.remove("hidden");
+  document.getElementById("spiderPauseBtn").textContent = "⏸ Pause";
+  document.getElementById("spiderStopBtn").classList.remove("hidden");
+  document.getElementById("spiderStatusBar").innerHTML = `<span class="spinner"></span> Initializing spider: checking <code>robots.txt</code> &amp; loading <code>sitemap.xml</code>...`;
+
+  try {
+    const res = await fetch("/api/crawl", {
+      method: "POST",
+      headers: getHeaders(),
+      body: JSON.stringify({ action: "init", url: rawUrl })
+    });
+    const data = await res.json();
+    if (res.status === 401) { doLogout(); return; }
+    if (!res.ok) throw new Error(data.error || "Spider init failed");
+    if (!data.robots_allowed) throw new Error("robots.txt disallows crawling this URL.");
+
+    spider.origin = data.origin;
+    spider.robotsText = data.robots_text || "";
+    spider.robotsRestricted = !!data.robots_restricted;
+    spider.crawlDelayMs = Math.round((data.crawl_delay || 0) * 1000);
+
+    enqueueUrl(data.start_url);
+    (data.sitemap_urls || []).forEach(u => enqueueUrl(u));
+
+    document.getElementById("spiderStatusBar").innerHTML =
+      pill(data.robots_exists ? "robots.txt OK" : "No robots.txt", data.robots_exists ? "pass" : "info") +
+      pill(`Sitemap Seeds: ${data.sitemap_count}`, data.sitemap_count > 0 ? "pass" : "info") +
+      pill(spider.limit === 0 ? "Mode: UNLIMITED" : `Limit: ${spider.limit} pages`, "purple") +
+      ` <span style="margin-left:0.4rem;"><span class="spinner"></span> Crawling live...</span>`;
+
+    spiderLoop();
+  } catch (e) {
+    document.getElementById("spiderStatusBar").innerHTML = pill(e.message, "fail");
+    stopSpider();
+  }
+}
+
+async function spiderLoop() {
+  while (spider.running && !spider.paused && !spider.stopFlag) {
+    if (spider.queue.length === 0) break;
+    if (spider.limit > 0 && spider.rows.length >= spider.limit) break;
+
+    const remaining = spider.limit > 0 ? (spider.limit - spider.rows.length) : spider.batchSize;
+    const take = Math.min(spider.batchSize, remaining, spider.queue.length);
+    const batch = [];
+    for (let i = 0; i < take; i++) {
+      const u = spider.queue.shift();
+      spider.visited.add(canonKey(u));
+      batch.push(u);
+    }
+
+    try {
+      const res = await fetch("/api/crawl", {
+        method: "POST",
+        headers: getHeaders(),
+        body: JSON.stringify({
+          action: "batch",
+          urls: batch,
+          origin: spider.origin,
+          robots_text: spider.robotsText,
+          robots_restricted: spider.robotsRestricted,
+          target_keyword: spider.targetKeyword
+        })
+      });
+      if (res.status === 401) { doLogout(); return; }
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Batch error");
+
+      (data.results || []).forEach(r => {
+        spider.rows.push(r);
+        (r.discovered_links || []).forEach(link => {
+          const lk = canonKey(link);
+          spider.inlinks[lk] = (spider.inlinks[lk] || 0) + 1;
+          enqueueUrl(link);
+        });
+      });
+
+      const pct = spider.limit > 0
+        ? Math.min(100, Math.round((spider.rows.length / spider.limit) * 100))
+        : Math.min(99, Math.round((spider.rows.length / Math.max(1, spider.rows.length + spider.queue.length)) * 100));
+      document.getElementById("spiderProgressFill").style.width = pct + "%";
+
+      renderSpiderKpis();
+      renderSpiderFilterPills();
+      renderSpiderTable();
+
+      if (spider.crawlDelayMs > 0) await new Promise(r => setTimeout(r, Math.min(800, spider.crawlDelayMs)));
+    } catch (e) {
+      document.getElementById("spiderStatusBar").innerHTML = pill("Batch error: " + e.message, "warn");
+      await new Promise(r => setTimeout(r, 800));
+    }
+  }
+
+  if (spider.paused) {
+    document.getElementById("spiderStatusBar").innerHTML = pill(`Paused at ${spider.rows.length} pages (${spider.queue.length} queued)`, "warn");
+    return;
+  }
+
+  const finishedCount = spider.rows.length;
+  stopSpider();
+  document.getElementById("spiderProgressFill").style.width = "100%";
+  document.getElementById("spiderStatusBar").innerHTML =
+    pill(`Crawl Finished: ${finishedCount} page(s) crawled`, "pass") +
+    pill(`${spider.queue.length} left in queue`, "info");
+}
+
+function getSpiderDupMaps() {
+  const titles = {}, metas = {}, h1s = {};
+  spider.rows.forEach(r => {
+    if (r.is_html && r.status_code >= 200 && r.status_code < 300) {
+      if (r.title) titles[r.title.toLowerCase()] = (titles[r.title.toLowerCase()] || 0) + 1;
+      if (r.meta_desc) metas[r.meta_desc.toLowerCase()] = (metas[r.meta_desc.toLowerCase()] || 0) + 1;
+      if (r.h1) h1s[r.h1.toLowerCase()] = (h1s[r.h1.toLowerCase()] || 0) + 1;
+    }
+  });
+  return { titles, metas, h1s };
+}
+
+function matchSpiderFilter(r, f, dups) {
+  const sc = Number(r.status_code);
+  switch (f) {
+    case "ALL": return true;
+    case "200": return r.is_html && sc >= 200 && sc < 300;
+    case "3XX": return r.redirect_hops > 0 || (sc >= 300 && sc < 400);
+    case "4XX": return sc >= 400 && sc < 500;
+    case "5XX": return sc >= 500 || r.status_code === "Error" || r.status_code === "Blocked";
+    case "NON_INDEX": return r.indexability !== "Indexable";
+    case "MISS_TITLE": return r.is_html && sc < 400 && !r.title;
+    case "DUP_TITLE": return r.is_html && r.title && dups.titles[r.title.toLowerCase()] > 1;
+    case "MISS_META": return r.is_html && sc < 400 && !r.meta_desc;
+    case "DUP_META": return r.is_html && r.meta_desc && dups.metas[r.meta_desc.toLowerCase()] > 1;
+    case "MISS_H1": return r.is_html && sc < 400 && r.h1_count === 0;
+    case "MULTI_H1": return r.is_html && r.h1_count > 1;
+    case "THIN": return r.is_html && sc < 400 && r.word_count < 300;
+    case "MISS_ALT": return r.is_html && r.missing_alt_count > 0;
+    case "SLOW": return r.response_time_ms > 1500;
+    default: return true;
+  }
+}
+
+const SPIDER_FILTERS = [
+  ["ALL", "All"], ["200", "200 HTML"], ["3XX", "3xx Redirect"], ["4XX", "4xx"],
+  ["5XX", "5xx/Error"], ["NON_INDEX", "Non-Indexable"], ["MISS_TITLE", "Missing Title"],
+  ["DUP_TITLE", "Dup Title"], ["MISS_META", "Missing Meta"], ["DUP_META", "Dup Meta"],
+  ["MISS_H1", "Missing H1"], ["MULTI_H1", "Multiple H1"], ["THIN", "Thin (<300w)"],
+  ["MISS_ALT", "Missing Alt"], ["SLOW", "Slow (>1.5s)"]
+];
+
+function renderSpiderKpis() {
+  const dups = getSpiderDupMaps();
+  const c200 = spider.rows.filter(r => matchSpiderFilter(r,"200",dups)).length;
+  const c3xx = spider.rows.filter(r => matchSpiderFilter(r,"3XX",dups)).length;
+  const cErr = spider.rows.filter(r => matchSpiderFilter(r,"4XX",dups) || matchSpiderFilter(r,"5XX",dups)).length;
+  const cDupT = spider.rows.filter(r => matchSpiderFilter(r,"DUP_TITLE",dups)).length;
+  const cNoIdx = spider.rows.filter(r => matchSpiderFilter(r,"NON_INDEX",dups)).length;
+  const kpis = [
+    ["Crawled", spider.rows.length, "#2563eb"],
+    ["Queued", spider.queue.length, "#64748b"],
+    ["200 HTML", c200, "#16a34a"],
+    ["Redirects", c3xx, "#d97706"],
+    ["Errors", cErr, "#dc2626"],
+    ["Dup Titles", cDupT, "#ea580c"],
+    ["Non-Indexable", cNoIdx, "#7c3aed"],
+  ];
+  document.getElementById("spiderKpis").innerHTML = kpis.map(([l,v,col]) =>
+    `<div class="kpi-card" style="border-top:3px solid ${col};"><div class="kpi-val" style="color:${col};">${v}</div><div class="kpi-lbl">${l}</div></div>`
+  ).join("");
+}
+
+function renderSpiderFilterPills() {
+  const dups = getSpiderDupMaps();
+  document.getElementById("spiderFilterPills").innerHTML = SPIDER_FILTERS.map(([code, label]) => {
+    const cnt = spider.rows.filter(r => matchSpiderFilter(r, code, dups)).length;
+    return `<button class="filter-pill ${spider.filter===code?"active":""}" onclick="spider.filter='${code}'; spider.page=1; renderSpiderFilterPills(); renderSpiderTable();">${label} (${cnt})</button>`;
+  }).join("");
+}
+
+function renderSpiderTable() {
+  const dups = getSpiderDupMaps();
+  const q = (document.getElementById("spiderSearch")?.value || "").toLowerCase();
+  const filtered = spider.rows.filter(r => {
+    if (!matchSpiderFilter(r, spider.filter, dups)) return false;
+    if (q && !(r.url + " " + r.title + " " + r.h1 + " " + (r.issues||[]).join(" ")).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const totalPages = Math.max(1, Math.ceil(filtered.length / spider.pageSize));
+  if (spider.page > totalPages) spider.page = totalPages;
+  const start = (spider.page - 1) * spider.pageSize;
+  const slice = filtered.slice(start, start + spider.pageSize);
+  document.getElementById("spiderPageMeta").textContent = `Showing ${slice.length ? start+1 : 0}-${start+slice.length} of ${filtered.length} matching URL(s) • Page ${spider.page}/${totalPages}`;
+
+  const body = document.getElementById("spiderTableBody");
+  if (!slice.length) {
+    body.innerHTML = `<tr><td colspan="13" style="text-align:center;color:#64748b;padding:1.4rem;">No rows match this filter yet.</td></tr>`;
+    return;
+  }
+  body.innerHTML = slice.map(r => {
+    const sc = Number(r.status_code);
+    const scKind = (sc >= 200 && sc < 300) ? "pass" : (sc >= 300 && sc < 400 ? "warn" : "fail");
+    const inl = spider.inlinks[canonKey(r.url)] || 0;
+    const dupBadge = (r.is_html && r.title && dups.titles[r.title.toLowerCase()] > 1) ? pill("Dup Title", "warn") : "";
+    const issueBadges = (r.issues || []).slice(0,3).map(it => pill(it, "warn")).join("") + dupBadge;
+    return `<tr>
+      <td class="url-cell"><a href="${esc(r.final_url)}" target="_blank" style="color:#1d4ed8;text-decoration:none;">${esc(r.url)}</a>${r.redirect_to ? `<div style="font-size:0.72rem;color:#64748b;">→ ${esc(r.redirect_to)}</div>` : ""}</td>
+      <td>${pill(String(r.status_code ?? "Err"), scKind)}</td>
+      <td>${pill(r.indexability, r.indexability==="Indexable"?"pass":"warn")}${r.indexability_reason ? `<div style="font-size:0.7rem;color:#64748b;">${esc(r.indexability_reason)}</div>` : ""}</td>
+      <td class="text-cell">${esc(r.title || "—")} <span style="color:#64748b;">(${r.title_length})</span></td>
+      <td class="text-cell">${esc((r.meta_desc || "—").slice(0,85))} <span style="color:#64748b;">(${r.meta_desc_length})</span></td>
+      <td class="text-cell">${esc((r.h1 || "—").slice(0,60))} <span style="color:#64748b;">(${r.h1_count})</span></td>
+      <td>${r.word_count}</td>
+      <td>${esc(r.canonical_status)}</td>
+      <td>${r.missing_alt_count}/${r.total_images}</td>
+      <td>${inl} / ${r.internal_links_count}</td>
+      <td>${Math.round(r.response_time_ms)}</td>
+      <td>${issueBadges || pill("Clean", "pass")}</td>
+      <td><button class="btn btn-sm" onclick="switchMode('audit'); runAudit('${esc(r.final_url).replace(/'/g,"\\'")}')">Audit</button></td>
+    </tr>`;
+  }).join("");
+}
+
+function exportSpiderCsv() {
+  if (!spider.rows.length) { alert("Run a spider crawl first."); return; }
+  const dups = getSpiderDupMaps();
+  const q = s => `"${String(s ?? "").replace(/"/g,'""')}"`;
+  const headers = ["Address","Final URL","Status Code","Content Type","Indexability","Indexability Status","Title","Title Length","Duplicate Title","Meta Description","Meta Desc Length","H1","H1 Count","H2 Count","Word Count","Canonical","Canonical Status","Meta Robots","Images","Missing Alt","Inlinks","Internal Outlinks","External Outlinks","Response Time (ms)","Size (KB)","Issues"];
+  const rows = [headers, ...spider.rows.map(r => [
+    r.url, r.final_url, r.status_code, r.content_type, r.indexability, r.indexability_reason,
+    r.title, r.title_length, (r.is_html && r.title && dups.titles[r.title.toLowerCase()] > 1) ? "YES" : "NO",
+    r.meta_desc, r.meta_desc_length, r.h1, r.h1_count, r.h2_count, r.word_count,
+    r.canonical, r.canonical_status, r.meta_robots, r.total_images, r.missing_alt_count,
+    spider.inlinks[canonKey(r.url)] || 0, r.internal_links_count, r.external_links_count,
+    r.response_time_ms, r.size_kb, (r.issues || []).join(" | ")
+  ])];
+  const blob = new Blob([rows.map(r => r.map(q).join(",")).join("\n")], { type: "text/csv" });
+  const el = document.createElement("a"); el.href = URL.createObjectURL(blob); el.download = "screaming-frog-spider-export.csv"; el.click();
+}
+
+// ==================== SUPERADMIN DASHBOARD ====================
+async function loadAdminDashboard() {
+  if (!isSuperadmin()) return;
+  const root = document.getElementById("adminRoot");
+  root.innerHTML = `<div class="panel"><span class="spinner"></span> Loading Superadmin Dashboard...</div>`;
+  try {
+    const res = await fetch("/api/admin", { headers: getHeaders() });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Failed to load admin data");
+    state.adminData = data;
+    renderAdminDashboard();
+  } catch (e) {
+    root.innerHTML = `<div class="panel">${pill(e.message, "fail")}</div>`;
+  }
+}
+
+async function adminPost(payload) {
+  const res = await fetch("/api/admin", {
+    method: "POST",
+    headers: getHeaders(),
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Admin action failed");
+  return data;
+}
+
+function renderAdminDashboard() {
+  const d = state.adminData;
+  if (!d) return;
+  const tr = d.training_rules;
+  const w = d.scoring_weights;
+  const ins = d.insights;
+  const wSum = (w.on_page + w.technical + w.performance + w.off_page) || 1;
+  const isCloud = d.storage_mode === "kv" || d.storage_mode === "github" || d.storage_mode === "local";
+
+  const subTabs = [
+    ["overview", "📊 Insights & Self-Learning"],
+    ["training", "🧠 Train Bot Globally"],
+    ["users", "👥 Users & Logins"],
+    ["history", "📜 Audit History"],
+  ];
+
+  let bodyHtml = "";
+  if (state.adminSubTab === "overview") {
+    bodyHtml = `
+      <div class="grid-kpi">
+        <div class="kpi-card" style="border-top:3px solid #2563eb;"><div class="kpi-val">${ins.total_audits}</div><div class="kpi-lbl">Total Audits Logged</div></div>
+        <div class="kpi-card" style="border-top:3px solid ${scoreColor(ins.avg_score)};"><div class="kpi-val" style="color:${scoreColor(ins.avg_score)};">${ins.avg_score}</div><div class="kpi-lbl">Avg Overall Score</div></div>
+        <div class="kpi-card" style="border-top:3px solid #0284c7;"><div class="kpi-val">${ins.avg_word_count}</div><div class="kpi-lbl">Avg Word Count</div></div>
+        <div class="kpi-card" style="border-top:3px solid #7c3aed;"><div class="kpi-val">${d.users.length}</div><div class="kpi-lbl">Custom Users</div></div>
+        <div class="kpi-card" style="border-top:3px solid #16a34a;"><div class="kpi-val">${(tr.knowledge_base||[]).length}</div><div class="kpi-lbl">KB Rules Active</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <strong>Most Common Failing Issues (Across All Audits)</strong>
+          <div style="margin-top:0.65rem;">
+            ${ins.top_issues.length ? ins.top_issues.map(r => `<div class="bar-row" style="grid-template-columns:1fr 60px;"><span>${esc(r.issue)}</span><strong>${r.count}x</strong></div>`).join("") : `<div style="color:#64748b;font-size:0.85rem;">Run a few audits to let the bot discover patterns!</div>`}
+          </div>
+        </div>
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+            <strong>🤖 Auto-Suggest Training Upgrades</strong>
+            <button class="btn btn-purple btn-sm" onclick="runAutoSuggest()">✨ Analyze &amp; Suggest</button>
+          </div>
+          <p style="font-size:0.82rem;color:#475569;margin:0.4rem 0 0.7rem;">The bot scans recurring issues across audited sites (plus Gemini AI if configured) to suggest new rules you can approve with 1 click.</p>
+          <div id="suggestionsBox">
+            ${(state.adminSuggestions.length ? state.adminSuggestions : ins.suggestions).map((s,i) => `
+              <div style="border:1px solid #ddd6fe;background:#f5f3ff;border-radius:10px;padding:0.65rem 0.8rem;margin-bottom:0.5rem;font-size:0.83rem;">
+                <strong>${esc(s.title)}</strong> ${pill(s.reason || "Suggested", "purple")}
+                <div style="margin:0.25rem 0;color:#334155;">${esc(s.note)}</div>
+                <button class="btn btn-success btn-sm" onclick="approveSuggestion(${i})">✓ Approve &amp; Add to Bot</button>
+              </div>`).join("") || `<div style="color:#64748b;font-size:0.84rem;">No new suggestions yet — click <b>Analyze &amp; Suggest</b> after running 2+ audits.</div>`}
+          </div>
+        </div>
+      </div>
+    `;
+  } else if (state.adminSubTab === "training") {
+    bodyHtml = `
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+          <strong>🧠 Global Bot Training Rules (Applied Automatically to ALL Users)</strong>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <button class="btn btn-sm" onclick="exportAdminTraining()">⬇️ Export JSON</button>
+            <label class="btn btn-sm" style="margin:0;cursor:pointer;">⬆️ Import JSON<input type="file" accept=".json" style="display:none;" onchange="importAdminTraining(event)" /></label>
+            <button class="btn btn-success" onclick="saveAdminTraining()">💾 Save Training Globally</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin:0.7rem 0;">
+          ${Object.keys(NICHE_PRESETS).map(name => `<button class="btn btn-sm ${tr.niche===name?"btn-primary":""}" onclick="adminApplyPreset('${esc(name)}')">${tr.niche===name?"✓ ":""}${esc(name)}</button>`).join("")}
+        </div>
+        <div class="grid-2">
+          <div>
+            <label>Custom AI Instructions</label>
+            <textarea rows="3" onchange="state.adminData.training_rules.custom_instructions=this.value;">${esc(tr.custom_instructions)}</textarea>
+          </div>
+          <div>
+            <label>Minimum Word Count Target</label>
+            <input type="number" min="50" max="10000" step="50" value="${tr.min_word_count}" onchange="state.adminData.training_rules.min_word_count=parseInt(this.value||600,10);" />
+            <div style="margin-top:0.65rem;">
+              <label>Scoring Pillar Weights (auto-normalized from sum ${wSum})</label>
+              <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.4rem;">
+                <div><small>On-Page</small><input type="number" min="0" max="100" value="${w.on_page}" onchange="state.adminData.scoring_weights.on_page=parseInt(this.value||0,10); renderAdminDashboard();" /></div>
+                <div><small>Technical</small><input type="number" min="0" max="100" value="${w.technical}" onchange="state.adminData.scoring_weights.technical=parseInt(this.value||0,10); renderAdminDashboard();" /></div>
+                <div><small>Speed</small><input type="number" min="0" max="100" value="${w.performance}" onchange="state.adminData.scoring_weights.performance=parseInt(this.value||0,10); renderAdminDashboard();" /></div>
+                <div><small>Off-Page</small><input type="number" min="0" max="100" value="${w.off_page}" onchange="state.adminData.scoring_weights.off_page=parseInt(this.value||0,10); renderAdminDashboard();" /></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:0.85rem;">
+          <div>
+            <strong>Must-Include Words</strong>
+            ${tr.must_include.map((m,i)=>`<div style="font-size:0.83rem;margin:0.28rem 0;">• <code>${esc(m.word)}</code> — ${esc(m.reason)} <button class="btn btn-sm" onclick="state.adminData.training_rules.must_include.splice(${i},1); renderAdminDashboard();">✕</button></div>`).join("")}
+            <div style="display:flex;gap:0.35rem;margin-top:0.4rem;"><input id="ad_mw" type="text" placeholder="Word"/><input id="ad_mr" type="text" placeholder="Reason"/><button class="btn btn-sm" onclick="adminAddWord('must_include','ad_mw','ad_mr')">Add</button></div>
+          </div>
+          <div>
+            <strong>Avoid Words</strong>
+            ${tr.avoid_words.map((a,i)=>`<div style="font-size:0.83rem;margin:0.28rem 0;">• <code>${esc(a.word)}</code> — ${esc(a.reason)} <button class="btn btn-sm" onclick="state.adminData.training_rules.avoid_words.splice(${i},1); renderAdminDashboard();">✕</button></div>`).join("")}
+            <div style="display:flex;gap:0.35rem;margin-top:0.4rem;"><input id="ad_aw" type="text" placeholder="Word"/><input id="ad_ar" type="text" placeholder="Reason"/><button class="btn btn-sm" onclick="adminAddWord('avoid_words','ad_aw','ad_ar')">Add</button></div>
+          </div>
+        </div>
+        <div style="margin-top:0.9rem;">
+          <strong>Timestamped Knowledge Base Library</strong>
+          ${(tr.knowledge_base||[]).map((k,i)=>`<div style="font-size:0.83rem;margin:0.32rem 0;padding:0.45rem 0.65rem;background:#f8fafc;border-radius:8px;border:1px solid #e2e8f0;"><strong>${esc(k.title)}</strong> <em style="color:#64748b;">(${esc(k.created_at)})</em>: ${esc(k.note)} <button class="btn btn-sm" onclick="state.adminData.training_rules.knowledge_base.splice(${i},1); renderAdminDashboard();">✕</button></div>`).join("")}
+          <div style="display:flex;gap:0.35rem;margin-top:0.45rem;"><input id="ad_kt" type="text" placeholder="Rule title"/><input id="ad_kn" type="text" placeholder="Rule details for the bot & AI coach"/><button class="btn btn-sm" onclick="adminAddKb()">Add Note</button></div>
+        </div>
+      </div>
+    `;
+  } else if (state.adminSubTab === "users") {
+    bodyHtml = `
+      <div class="grid-2">
+        <div class="panel">
+          <strong>Add Normal User Account</strong>
+          <p style="font-size:0.82rem;color:#475569;margin:0.3rem 0 0.7rem;">Normal users only see the <b>Quick SEO Audit</b> &amp; <b>Screaming Frog Spider</b>. They never see the Superadmin Dashboard or API Keys. Passwords are stored as salted PBKDF2-SHA256 hashes.</p>
+          <label>Username</label>
+          <input id="newUserName" type="text" placeholder="e.g. client1 or rahul" style="margin-bottom:0.55rem;" />
+          <label>Password (4+ chars)</label>
+          <input id="newUserPass" type="password" placeholder="Strong password..." style="margin-bottom:0.55rem;" />
+          <label>Note (Optional)</label>
+          <input id="newUserNote" type="text" placeholder="e.g. Marketing team" style="margin-bottom:0.75rem;" />
+          <button class="btn btn-primary" onclick="adminAddUser()">+ Create / Update User</button>
+        </div>
+        <div class="panel">
+          <strong>Active Normal User Accounts (${d.users.length})</strong>
+          <div style="margin-top:0.55rem;">
+            ${d.users.length ? `<table><thead><tr><th>Username</th><th>Role</th><th>Note</th><th>Created</th><th></th></tr></thead><tbody>
+              ${d.users.map(u=>`<tr><td><strong>${esc(u.username)}</strong></td><td>${pill(u.role,"info")}</td><td>${esc(u.note)}</td><td>${esc(u.created_at)}</td><td><button class="btn btn-danger btn-sm" onclick="adminDeleteUser('${esc(u.username).replace(/'/g,"\\'")}')">Remove</button></td></tr>`).join("")}
+            </tbody></table>` : `<div style="color:#64748b;font-size:0.84rem;">No custom users added yet. You can add individual logins on the left, or set <code>USER_PASS</code> in Vercel Environment Variables for a shared team login.</div>`}
+          </div>
+        </div>
+      </div>
+    `;
+  } else if (state.adminSubTab === "history") {
+    bodyHtml = `
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem;">
+          <strong>Recent Audits Across All Users (${d.audit_history.length})</strong>
+          <button class="btn btn-danger btn-sm" onclick="adminClearHistory()">Clear History</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>When</th><th>User</th><th>URL</th><th>Score</th><th>On / Tech / Spd / Off</th><th>Words</th><th>Open Issues</th><th>Top Issues</th></tr></thead>
+            <tbody>
+              ${d.audit_history.map(h=>`<tr>
+                <td>${esc(h.at)}</td><td>${esc(h.user)}</td><td class="url-cell">${esc(h.url)}</td>
+                <td><strong style="color:${scoreColor(h.overall)};">${h.overall}</strong></td>
+                <td>${h.on_page} / ${h.technical} / ${h.performance} / ${h.off_page}</td>
+                <td>${h.word_count}</td><td>${h.open_issue_count}</td>
+                <td class="text-cell">${esc((h.top_issues||[]).slice(0,2).join(" • "))}</td>
+              </tr>`).join("") || `<tr><td colspan="8" style="text-align:center;color:#64748b;padding:1.2rem;">No audit history recorded yet.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  document.getElementById("adminRoot").innerHTML = `
+    <div class="${isCloud ? "alert-ok" : "alert-warn"}">
+      <strong>Storage Mode:</strong> ${esc(d.storage_label)} • Last updated: <strong>${esc(d.updated_at)}</strong>
+      ${!isCloud ? `<div style="margin-top:0.25rem;">Tip: On Vercel, add free <b>Upstash Redis / Vercel KV</b> (from Vercel → Storage) so trained rules and users survive forever across all servers &amp; redeploys. Until then, use <b>Export JSON</b> to back up your rules!</div>` : ""}
+    </div>
+    ${state.adminMsg ? `<div class="alert-ok">${esc(state.adminMsg)}</div>` : ""}
+    <div class="tabs">
+      ${subTabs.map(([k,lbl]) => `<button class="tab-btn ${state.adminSubTab===k?"active":""}" onclick="state.adminSubTab='${k}'; state.adminMsg=''; renderAdminDashboard();">${lbl}</button>`).join("")}
+    </div>
+    ${bodyHtml}
+  `;
+}
+
+function adminApplyPreset(name) {
+  const kb = state.adminData.training_rules.knowledge_base || [];
+  state.adminData.training_rules = JSON.parse(JSON.stringify(NICHE_PRESETS[name]));
+  state.adminData.training_rules.knowledge_base = kb;
+  renderAdminDashboard();
+}
+function adminAddWord(key, wId, rId) {
+  const w = document.getElementById(wId).value.trim();
+  const r = document.getElementById(rId).value.trim() || "Custom rule";
+  if (w) { state.adminData.training_rules[key].push({ word: w, reason: r }); renderAdminDashboard(); }
+}
+function adminAddKb() {
+  const t = document.getElementById("ad_kt").value.trim() || "Custom SEO Note";
+  const n = document.getElementById("ad_kn").value.trim();
+  if (n) { state.adminData.training_rules.knowledge_base.push({ id: "kb-" + Date.now(), title: t, note: n, created_at: new Date().toISOString().slice(0,16).replace("T"," ") }); renderAdminDashboard(); }
+}
+async function saveAdminTraining() {
+  try {
+    const data = await adminPost({ action: "save_training", training_rules: state.adminData.training_rules, scoring_weights: state.adminData.scoring_weights });
+    state.adminData = data;
+    state.adminMsg = "✓ Saved globally! (" + data.message + ")";
+    renderAdminDashboard();
+  } catch (e) { alert(e.message); }
+}
+async function runAutoSuggest() {
+  try {
+    const data = await adminPost({ action: "auto_suggest" });
+    state.adminSuggestions = data.suggestions || [];
+    state.adminMsg = data.note || "Analysis complete.";
+    renderAdminDashboard();
+  } catch (e) { alert(e.message); }
+}
+async function approveSuggestion(idx) {
+  const list = state.adminSuggestions.length ? state.adminSuggestions : (state.adminData.insights.suggestions || []);
+  const s = list[idx]; if (!s) return;
+  state.adminData.training_rules.knowledge_base.push({
+    id: "kb-" + Date.now(), title: s.title, note: s.note, created_at: new Date().toISOString().slice(0,16).replace("T"," ")
+  });
+  state.adminSuggestions = list.filter((_,i)=>i!==idx);
+  await saveAdminTraining();
+}
+function exportAdminTraining() {
+  const blob = new Blob([JSON.stringify({ training_rules: state.adminData.training_rules, scoring_weights: state.adminData.scoring_weights }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "seo_bot_training_pack.json"; a.click();
+}
+function importAdminTraining(ev) {
+  const f = ev.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = async () => {
+    try {
+      const parsed = JSON.parse(rd.result);
+      const data = await adminPost({ action: "import_training", data: parsed });
+      state.adminData = data;
+      state.adminMsg = "✓ Imported & saved globally!";
+      renderAdminDashboard();
+    } catch (e) { alert("Invalid JSON: " + e.message); }
+  };
+  rd.readAsText(f);
+}
+async function adminAddUser() {
+  const u = document.getElementById("newUserName").value.trim();
+  const p = document.getElementById("newUserPass").value;
+  const n = document.getElementById("newUserNote").value.trim();
+  try {
+    const data = await adminPost({ action: "add_user", username: u, password: p, note: n });
+    state.adminData = data;
+    state.adminMsg = data.message;
+    renderAdminDashboard();
+  } catch (e) { alert(e.message); }
+}
+async function adminDeleteUser(username) {
+  if (!confirm(`Remove user '${username}'?`)) return;
+  try {
+    const data = await adminPost({ action: "delete_user", username });
+    state.adminData = data;
+    state.adminMsg = data.message;
+    renderAdminDashboard();
+  } catch (e) { alert(e.message); }
+}
+async function adminClearHistory() {
+  if (!confirm("Clear all audit history and rule hit counters?")) return;
+  try {
+    const data = await adminPost({ action: "clear_history" });
+    state.adminData = data;
+    state.adminMsg = data.message;
+    renderAdminDashboard();
+  } catch (e) { alert(e.message); }
+}
+
+init();
+</script>
+</body>
+</html>

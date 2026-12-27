@@ -10,14 +10,20 @@ ROOT = Path(__file__).resolve().parent
 PUBLIC_DIR = ROOT / "public"
 sys.path.insert(0, str(ROOT / "api"))
 
+import admin as api_admin
 import ai as api_ai
 import audit as api_audit
+import auth as api_auth
+import crawl as api_crawl
 import feeds as api_feeds
 import status as api_status
 
 ROUTE_MAP = {
+    "/api/auth": api_auth.handler,
     "/api/status": api_status.handler,
     "/api/audit": api_audit.handler,
+    "/api/crawl": api_crawl.handler,
+    "/api/admin": api_admin.handler,
     "/api/ai": api_ai.handler,
     "/api/feeds": api_feeds.handler,
 }
