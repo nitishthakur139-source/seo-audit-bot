@@ -27,7 +27,6 @@ from _seo_engine import (
     make_soup,
     normalize_url,
 )
-from _store import extract_token_from_handler, verify_session_token
 
 SPIDER_TIMEOUT = 7
 MAX_BATCH_SIZE = 6
@@ -357,12 +356,6 @@ def _crawl_single_url(
 
 class handler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
-        tok = extract_token_from_handler(self)
-        sess = verify_session_token(tok)
-        if not sess:
-            send_json(self, 401, {"error": "Unauthorized: please log in first."})
-            return
-
         body = read_json_body(self)
         action = str(body.get("action") or "batch").lower()
 

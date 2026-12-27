@@ -5,17 +5,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _http_helpers import read_json_body, send_json
 from _seo_engine import call_gemini_seo_coach, resolve_secret
-from _store import extract_token_from_handler, load_state, verify_session_token
+from _store import load_state
 
 
 class handler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
-        tok = extract_token_from_handler(self)
-        sess = verify_session_token(tok)
-        if not sess:
-            send_json(self, 401, {"error": "Unauthorized: please log in first."})
-            return
-
         body = read_json_body(self)
         audit = body.get("audit") or {}
         question = str(body.get("question") or "").strip()
@@ -26,7 +20,7 @@ class handler(BaseHTTPRequestHandler):
             return
 
         state = load_state()
-        if sess.get("role") == "superadmin" and isinstance(body.get("training_rules"), dict) and body.get("training_rules"):
+        if isinstance(body.get("training_rules"), dict) and body.get("training_rules"):
             training_rules = body.get("training_rules")
         else:
             training_rules = state.get("training_rules") or {}

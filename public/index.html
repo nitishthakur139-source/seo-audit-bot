@@ -137,40 +137,8 @@
   </style>
 </head>
 <body>
-  <!-- MANDATORY SECURITY LOGIN SCREEN -->
-  <div id="lockScreen" class="lock-overlay">
-    <div class="lock-box">
-      <div style="text-align:center;">
-        <div style="font-size:2.4rem;">🔐</div>
-        <h2 style="margin:0.35rem 0 0.25rem;">Google SEO Audit Studio</h2>
-        <p style="color:#475569;font-size:0.88rem;margin:0 0 1.15rem;">Sign in with your account to access the SEO Audit &amp; Spider Studio.</p>
-      </div>
-      <div id="setupBanner" class="setup-note hidden">
-        <strong>One-Time Security Setup Needed</strong><br/>
-        Go to <b>Vercel → Settings → Environment Variables</b>, add these, then click <b>Redeploy</b>:
-        <ul style="margin:0.45rem 0 0;padding-left:1.2rem;">
-          <li><code>SUPERADMIN_USER</code> = <code>superadmin</code></li>
-          <li><code>SUPERADMIN_PASS</code> = <i>(your strong admin password)</i></li>
-          <li><code>USER_PASS</code> = <i>(optional shared password for normal users)</i></li>
-        </ul>
-      </div>
-      <form onsubmit="event.preventDefault(); doLogin();" style="margin-top:0.85rem;">
-        <label for="loginUser">Username</label>
-        <input id="loginUser" type="text" autocomplete="username" placeholder="e.g. superadmin or your name" style="margin-bottom:0.75rem;" />
-        <label for="loginPass">Password</label>
-        <input id="loginPass" type="password" autocomplete="current-password" placeholder="Enter password..." style="margin-bottom:0.9rem;" />
-        <button id="loginBtn" type="submit" class="btn btn-primary" style="width:100%;padding:0.68rem;">Sign In</button>
-      </form>
-      <div id="lockError" style="color:#dc2626;font-size:0.84rem;margin-top:0.65rem;text-align:center;"></div>
-      <div style="font-size:0.75rem;color:#64748b;text-align:center;margin-top:1rem;line-height:1.4;">
-        Normal users see the SEO Audit &amp; Screaming Frog Spider.<br/>
-        Superadmins also unlock the Bot Training &amp; Control Dashboard.
-      </div>
-    </div>
-  </div>
-
   <!-- MAIN APP -->
-  <div id="appRoot" class="container hidden">
+  <div id="appRoot" class="container">
     <div class="hero">
       <div class="hero-top">
         <div>
@@ -179,17 +147,15 @@
           <p>Polite robots.txt-compliant crawler, unlimited Screaming Frog-style Spider, deep word-by-word copy audit, Technical &amp; Core Web Vitals, social previews, and Gemini 2.5 Flash coaching.</p>
         </div>
         <div class="hero-actions">
-          <span id="userBadge" class="role-badge"></span>
-          <button id="btnAdminTop" class="btn btn-purple hidden" onclick="switchMode('admin')">🛡️ Superadmin</button>
-          <button id="btnSecretsTop" class="btn btn-ghost hidden" onclick="toggleDrawer('secretsDrawer')">⚙️ API Keys</button>
-          <button class="btn btn-ghost" onclick="doLogout()">🚪 Logout</button>
+          <button class="btn btn-purple" onclick="switchMode('admin')">🧠 Bot Training &amp; Insights</button>
+          <button class="btn btn-ghost" onclick="toggleDrawer('secretsDrawer')">⚙️ API Keys</button>
         </div>
       </div>
     </div>
 
-    <!-- SUPERADMIN ONLY SECRETS DRAWER -->
+    <!-- API SECRETS STATUS DRAWER -->
     <div id="secretsDrawer" class="panel hidden">
-      <strong>Hidden-Secret Configuration Status (Superadmin Only)</strong>
+      <strong>Hidden-Secret Configuration Status</strong>
       <p style="font-size:0.83rem;color:#475569;margin:0.3rem 0 0.7rem;">Owner keys stored in Vercel Environment Variables or <code>.env</code> are never sent to the browser.</p>
       <div id="secretsStatusGrid" class="grid-2"></div>
     </div>
@@ -198,7 +164,7 @@
     <div class="mode-bar">
       <button id="modeAuditBtn" class="mode-btn active" onclick="switchMode('audit')">⚡ Quick SEO Audit</button>
       <button id="modeSpiderBtn" class="mode-btn" onclick="switchMode('spider')">🕷️ Screaming Frog Spider (Unlimited)</button>
-      <button id="modeAdminBtn" class="mode-btn hidden" onclick="switchMode('admin')">🛡️ Superadmin Dashboard</button>
+      <button id="modeAdminBtn" class="mode-btn" onclick="switchMode('admin')">🧠 Bot Training &amp; Insights</button>
     </div>
 
     <!-- ==================== MODE 1: QUICK SEO AUDIT ==================== -->
@@ -394,8 +360,6 @@ const NICHE_PRESETS = {
 };
 
 let state = {
-  token: localStorage.getItem("seo_auth_token") || "",
-  user: null,
   status: null,
   mode: "audit",
   audit: null,
@@ -442,19 +406,16 @@ function pill(text, kind="info") {
 }
 function toggleDrawer(id) { document.getElementById(id).classList.toggle("hidden"); }
 function fillSample(u, kw) { document.getElementById("urlInput").value = u; document.getElementById("kwInput").value = kw; }
-function isSuperadmin() { return state.user && state.user.role === "superadmin"; }
+function isSuperadmin() { return true; }
 
 function getHeaders() {
   const h = { "Content-Type": "application/json" };
-  if (state.token) h["Authorization"] = "Bearer " + state.token;
-  if (isSuperadmin()) {
-    const g = sessionStorage.getItem("user_GEMINI_API_KEY");
-    const p = sessionStorage.getItem("user_PAGESPEED_API_KEY");
-    const o = sessionStorage.getItem("user_OPEN_PAGERANK_API_KEY");
-    if (g) h["X-User-Gemini-Key"] = g;
-    if (p) h["X-User-Psi-Key"] = p;
-    if (o) h["X-User-Opr-Key"] = o;
-  }
+  const g = sessionStorage.getItem("user_GEMINI_API_KEY");
+  const p = sessionStorage.getItem("user_PAGESPEED_API_KEY");
+  const o = sessionStorage.getItem("user_OPEN_PAGERANK_API_KEY");
+  if (g) h["X-User-Gemini-Key"] = g;
+  if (p) h["X-User-Psi-Key"] = p;
+  if (o) h["X-User-Opr-Key"] = o;
   return h;
 }
 
@@ -464,7 +425,6 @@ function switchTab(idx) {
 }
 
 function switchMode(mode) {
-  if (mode === "admin" && !isSuperadmin()) return;
   state.mode = mode;
   document.getElementById("modeAudit").classList.toggle("hidden", mode !== "audit");
   document.getElementById("modeSpider").classList.toggle("hidden", mode !== "spider");
@@ -472,100 +432,23 @@ function switchMode(mode) {
 
   document.getElementById("modeAuditBtn").className = "mode-btn" + (mode === "audit" ? " active" : "");
   document.getElementById("modeSpiderBtn").className = "mode-btn" + (mode === "spider" ? " active" : "");
-  const adminBtn = document.getElementById("modeAdminBtn");
-  adminBtn.className = "mode-btn" + (mode === "admin" ? " active-purple" : "") + (isSuperadmin() ? "" : " hidden");
+  document.getElementById("modeAdminBtn").className = "mode-btn" + (mode === "admin" ? " active-purple" : "");
 
-  if (mode === "admin" && isSuperadmin()) loadAdminDashboard();
+  if (mode === "admin") loadAdminDashboard();
 }
 
-// ==================== AUTH ====================
+// ==================== INIT (NO LOGIN REQUIRED) ====================
 async function init() {
-  try {
-    const res = await fetch("/api/status", { headers: getHeaders() });
-    const data = await res.json();
-    state.status = data;
-    document.getElementById("setupBanner").classList.toggle("hidden", !!data.auth_configured);
-    if (data.authenticated && data.user) {
-      enterApp(data.user, data);
-    } else {
-      state.token = "";
-      localStorage.removeItem("seo_auth_token");
-      showLogin();
-    }
-  } catch (e) {
-    showLogin();
-  }
-}
-
-function showLogin() {
-  document.getElementById("lockScreen").classList.remove("hidden");
-  document.getElementById("appRoot").classList.add("hidden");
-}
-
-function enterApp(user, statusData) {
-  state.user = user;
-  document.getElementById("lockScreen").classList.add("hidden");
-  document.getElementById("appRoot").classList.remove("hidden");
-
-  const badge = document.getElementById("userBadge");
-  const sa = user.role === "superadmin";
-  badge.textContent = (sa ? "🛡️ " : "👤 ") + user.username + (sa ? " (SUPERADMIN)" : " (USER)");
-  badge.className = "role-badge" + (sa ? " role-superadmin" : "");
-
-  // Show admin controls ONLY to superadmin
-  document.getElementById("btnAdminTop").classList.toggle("hidden", !sa);
-  document.getElementById("btnSecretsTop").classList.toggle("hidden", !sa);
-  document.getElementById("modeAdminBtn").classList.toggle("hidden", !sa);
-  if (!sa) {
-    document.getElementById("secretsDrawer").classList.add("hidden");
-    switchMode("audit");
-  } else {
-    renderSecretsDrawer();
-  }
   renderSpiderKpis();
   renderSpiderFilterPills();
+  try {
+    const res = await fetch("/api/status");
+    state.status = await res.json();
+    renderSecretsDrawer();
+  } catch (e) {}
   loadFeeds();
 }
-
-async function doLogin() {
-  const username = document.getElementById("loginUser").value.trim();
-  const password = document.getElementById("loginPass").value;
-  const errEl = document.getElementById("lockError");
-  const btn = document.getElementById("loginBtn");
-  errEl.textContent = "";
-  btn.disabled = true;
-  try {
-    const res = await fetch("/api/auth", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "login", username, password })
-    });
-    const data = await res.json();
-    if (!res.ok || !data.ok) throw new Error(data.error || "Login failed.");
-    state.token = data.token;
-    localStorage.setItem("seo_auth_token", data.token);
-    document.getElementById("loginPass").value = "";
-    // Fetch full status (with superadmin secrets flags if applicable)
-    const stRes = await fetch("/api/status", { headers: getHeaders() });
-    state.status = await stRes.json();
-    enterApp(data.user, state.status);
-  } catch (e) {
-    errEl.textContent = e.message;
-  } finally {
-    btn.disabled = false;
-  }
-}
-
-function doLogout() {
-  stopSpider();
-  state.token = "";
-  state.user = null;
-  state.audit = null;
-  state.adminData = null;
-  localStorage.removeItem("seo_auth_token");
-  document.getElementById("resultsRoot").classList.add("hidden");
-  showLogin();
-}
+function doLogout() {}
 
 function renderSecretsDrawer() {
   if (!isSuperadmin()) return;
@@ -1316,7 +1199,6 @@ function renderAdminDashboard() {
   const subTabs = [
     ["overview", "📊 Insights & Self-Learning"],
     ["training", "🧠 Train Bot Globally"],
-    ["users", "👥 Users & Logins"],
     ["history", "📜 Audit History"],
   ];
 
@@ -1327,7 +1209,6 @@ function renderAdminDashboard() {
         <div class="kpi-card" style="border-top:3px solid #2563eb;"><div class="kpi-val">${ins.total_audits}</div><div class="kpi-lbl">Total Audits Logged</div></div>
         <div class="kpi-card" style="border-top:3px solid ${scoreColor(ins.avg_score)};"><div class="kpi-val" style="color:${scoreColor(ins.avg_score)};">${ins.avg_score}</div><div class="kpi-lbl">Avg Overall Score</div></div>
         <div class="kpi-card" style="border-top:3px solid #0284c7;"><div class="kpi-val">${ins.avg_word_count}</div><div class="kpi-lbl">Avg Word Count</div></div>
-        <div class="kpi-card" style="border-top:3px solid #7c3aed;"><div class="kpi-val">${d.users.length}</div><div class="kpi-lbl">Custom Users</div></div>
         <div class="kpi-card" style="border-top:3px solid #16a34a;"><div class="kpi-val">${(tr.knowledge_base||[]).length}</div><div class="kpi-lbl">KB Rules Active</div></div>
       </div>
       <div class="grid-2">
@@ -1403,30 +1284,6 @@ function renderAdminDashboard() {
           <strong>Timestamped Knowledge Base Library</strong>
           ${(tr.knowledge_base||[]).map((k,i)=>`<div style="font-size:0.83rem;margin:0.32rem 0;padding:0.45rem 0.65rem;background:#f8fafc;border-radius:8px;border:1px solid #e2e8f0;"><strong>${esc(k.title)}</strong> <em style="color:#64748b;">(${esc(k.created_at)})</em>: ${esc(k.note)} <button class="btn btn-sm" onclick="state.adminData.training_rules.knowledge_base.splice(${i},1); renderAdminDashboard();">✕</button></div>`).join("")}
           <div style="display:flex;gap:0.35rem;margin-top:0.45rem;"><input id="ad_kt" type="text" placeholder="Rule title"/><input id="ad_kn" type="text" placeholder="Rule details for the bot & AI coach"/><button class="btn btn-sm" onclick="adminAddKb()">Add Note</button></div>
-        </div>
-      </div>
-    `;
-  } else if (state.adminSubTab === "users") {
-    bodyHtml = `
-      <div class="grid-2">
-        <div class="panel">
-          <strong>Add Normal User Account</strong>
-          <p style="font-size:0.82rem;color:#475569;margin:0.3rem 0 0.7rem;">Normal users only see the <b>Quick SEO Audit</b> &amp; <b>Screaming Frog Spider</b>. They never see the Superadmin Dashboard or API Keys. Passwords are stored as salted PBKDF2-SHA256 hashes.</p>
-          <label>Username</label>
-          <input id="newUserName" type="text" placeholder="e.g. client1 or rahul" style="margin-bottom:0.55rem;" />
-          <label>Password (4+ chars)</label>
-          <input id="newUserPass" type="password" placeholder="Strong password..." style="margin-bottom:0.55rem;" />
-          <label>Note (Optional)</label>
-          <input id="newUserNote" type="text" placeholder="e.g. Marketing team" style="margin-bottom:0.75rem;" />
-          <button class="btn btn-primary" onclick="adminAddUser()">+ Create / Update User</button>
-        </div>
-        <div class="panel">
-          <strong>Active Normal User Accounts (${d.users.length})</strong>
-          <div style="margin-top:0.55rem;">
-            ${d.users.length ? `<table><thead><tr><th>Username</th><th>Role</th><th>Note</th><th>Created</th><th></th></tr></thead><tbody>
-              ${d.users.map(u=>`<tr><td><strong>${esc(u.username)}</strong></td><td>${pill(u.role,"info")}</td><td>${esc(u.note)}</td><td>${esc(u.created_at)}</td><td><button class="btn btn-danger btn-sm" onclick="adminDeleteUser('${esc(u.username).replace(/'/g,"\\'")}')">Remove</button></td></tr>`).join("")}
-            </tbody></table>` : `<div style="color:#64748b;font-size:0.84rem;">No custom users added yet. You can add individual logins on the left, or set <code>USER_PASS</code> in Vercel Environment Variables for a shared team login.</div>`}
-          </div>
         </div>
       </div>
     `;
